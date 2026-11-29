@@ -1,5 +1,10 @@
 [advisories]
 yanked = "deny"
+ignore = [
+    # paste is a macro crate full_moon builds with. It is finished rather
+    # than abandoned, and runs only at compile time.
+    { id = "RUSTSEC-2024-0436", reason = "unmaintained, compile-time only, used by full_moon" },
+]
 
 [licenses]
 allow = [
@@ -7,11 +12,24 @@ allow = [
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    # Mozilla's root certificates, through webpki-roots.
+    "CDLA-Permissive-2.0",
     "ISC",
     "MIT",
     "Unicode-3.0",
     "Zlib",
 ]
+
+# full_moon, the Lua parser that reads a theme's neovim.lua, is MPL-2.0: a
+# file-level copyleft that asks only that changes to its own files be shared.
+# It is allowed for that crate alone.
+[[licenses.exceptions]]
+crate = "full_moon"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "full_moon_derive"
+allow = ["MPL-2.0"]
 
 [licenses.private]
 ignore = true

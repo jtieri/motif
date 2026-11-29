@@ -1,0 +1,707 @@
+---
+source: crates/motif-render/tests/render.rs
+assertion_line: 46
+expression: "svg(&palette(\"catppuccin-latte\"), Size::DEFAULT, \"JetBrainsMono Nerd Font\")"
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" xml:space="preserve" font-family="&apos;JetBrainsMono Nerd Font&apos;, monospace">
+<!-- bar -->
+<rect x="0" y="0" width="1600" height="32" fill="#eff1f5"/>
+<rect x="0" y="0" width="29.33" height="32" fill="#1e66f5"/>
+<g font-family="&apos;Noto Sans CJK JP&apos;, &apos;JetBrainsMono Nerd Font&apos;, monospace"><text x="14.67" y="20.67" font-size="13.33" fill="#d7d8dc" text-anchor="middle">一</text>
+</g>
+<rect x="29.33" y="0" width="29.33" height="32" fill="#eff1f5"/>
+<g font-family="&apos;Noto Sans CJK JP&apos;, &apos;JetBrainsMono Nerd Font&apos;, monospace"><text x="44" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="middle">二</text>
+</g>
+<rect x="58.66" y="0" width="29.33" height="32" fill="#eff1f5"/>
+<g font-family="&apos;Noto Sans CJK JP&apos;, &apos;JetBrainsMono Nerd Font&apos;, monospace"><text x="73.32" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="middle">三</text>
+</g>
+<rect x="87.99" y="0" width="29.33" height="32" fill="#eff1f5"/>
+<g font-family="&apos;Noto Sans CJK JP&apos;, &apos;JetBrainsMono Nerd Font&apos;, monospace"><text x="102.66" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="middle">四</text>
+</g>
+<rect x="117.32" y="0" width="29.33" height="32" fill="#eff1f5"/>
+<g font-family="&apos;Noto Sans CJK JP&apos;, &apos;JetBrainsMono Nerd Font&apos;, monospace"><text x="131.99" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="middle">五</text>
+</g>
+<text x="800" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="middle">13:31:27</text>
+<text x="1584" y="20.67" font-size="13.33" fill="#1e66f5" text-anchor="end"></text>
+<text x="1554" y="20.67" font-size="13.33" fill="#1e66f5" text-anchor="end">󰤨</text>
+<text x="1524" y="20.67" font-size="13.33" fill="#1e66f5" text-anchor="end"></text>
+<text x="1494" y="20.67" font-size="13.33" fill="#1e66f5" text-anchor="end">󰕾</text>
+<text x="1464" y="20.67" font-size="13.33" fill="#9ca0b0" text-anchor="end">│</text>
+<text x="1440" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="end">39°C</text>
+<text x="1400" y="21.67" font-size="16" fill="#1e66f5" text-anchor="end">󰔏</text>
+<text x="1370" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="end">3%</text>
+<text x="1346" y="21.67" font-size="16" fill="#1e66f5" text-anchor="end">󰘚</text>
+<text x="1316" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="end">57%</text>
+<text x="1284" y="21.67" font-size="16" fill="#1e66f5" text-anchor="end">󰍛</text>
+<text x="1254" y="20.67" font-size="13.33" fill="#4c4f69" text-anchor="end">43%</text>
+<text x="1222" y="21.67" font-size="16" fill="#1e66f5" text-anchor="end">󰋊</text>
+<rect x="24" y="54" width="767" height="451" fill="#eff1f5" fill-opacity="0.95"/>
+<rect x="22" y="52" width="771" height="455" rx="0" fill="none" stroke="#1e66f5" stroke-width="4"/>
+<!-- editor -->
+<rect x="32" y="62" width="744" height="18" fill="#dce0e8"/>
+<rect x="32" y="62" width="24" height="18" fill="#eff1f5"/>
+<text x="32" y="75.5" font-size="13.33" fill="#dea584">  </text>
+<rect x="56" y="62" width="56" height="18" fill="#eff1f5"/>
+<text x="56" y="75.5" font-size="13.33" fill="#4c4f69" font-weight="bold">main.rs</text>
+<rect x="112" y="62" width="16" height="18" fill="#eff1f5"/>
+<text x="128" y="75.5" font-size="13.33" fill="#9ca0b0">  </text>
+<text x="152" y="75.5" font-size="13.33" fill="#9ca0b0">lib.rs</text>
+<rect x="32" y="80" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="93.5" font-size="13.33" fill="#9ca0b0">  13</text>
+<text x="80" y="93.5" font-size="13.33" fill="#ea76cb">use</text>
+<text x="104" y="93.5" font-size="13.33" fill="#4c4f69"> std</text>
+<text x="136" y="93.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="144" y="93.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="152" y="93.5" font-size="13.33" fill="#4c4f69">collections</text>
+<text x="240" y="93.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="248" y="93.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="256" y="93.5" font-size="13.33" fill="#df8e1d">HashMap</text>
+<text x="312" y="93.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="98" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="111.5" font-size="13.33" fill="#9ca0b0">  12</text>
+<rect x="32" y="116" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="129.5" font-size="13.33" fill="#9ca0b0">  11</text>
+<text x="80" y="129.5" font-size="13.33" fill="#9ca0b0">/// Counts how often each word appears in `text`.</text>
+<rect x="32" y="134" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="147.5" font-size="13.33" fill="#9ca0b0">  10</text>
+<text x="80" y="147.5" font-size="13.33" fill="#ea76cb">pub</text>
+<text x="112" y="147.5" font-size="13.33" fill="#ea76cb">fn</text>
+<text x="136" y="147.5" font-size="13.33" fill="#1e66f5">word_counts</text>
+<text x="224" y="147.5" font-size="13.33" fill="#4c4f69">(text</text>
+<text x="264" y="147.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="272" y="147.5" font-size="13.33" fill="#4c4f69"> &amp;</text>
+<text x="288" y="147.5" font-size="13.33" fill="#df8e1d">str</text>
+<text x="312" y="147.5" font-size="13.33" fill="#4c4f69">) -&gt; </text>
+<text x="352" y="147.5" font-size="13.33" fill="#df8e1d">HashMap</text>
+<text x="408" y="147.5" font-size="13.33" fill="#4c4f69">&lt;&amp;</text>
+<text x="424" y="147.5" font-size="13.33" fill="#df8e1d">str</text>
+<text x="448" y="147.5" font-size="13.33" fill="#d20f39">,</text>
+<text x="464" y="147.5" font-size="13.33" fill="#df8e1d">usize</text>
+<text x="504" y="147.5" font-size="13.33" fill="#4c4f69">&gt; {</text>
+<rect x="32" y="152" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="165.5" font-size="13.33" fill="#9ca0b0">   9</text>
+<text x="112" y="165.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="144" y="165.5" font-size="13.33" fill="#ea76cb">mut</text>
+<text x="168" y="165.5" font-size="13.33" fill="#4c4f69"> counts = </text>
+<text x="248" y="165.5" font-size="13.33" fill="#df8e1d">HashMap</text>
+<text x="304" y="165.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="312" y="165.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="320" y="165.5" font-size="13.33" fill="#1e66f5">new</text>
+<text x="344" y="165.5" font-size="13.33" fill="#4c4f69">()</text>
+<text x="360" y="165.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="170" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="183.5" font-size="13.33" fill="#9ca0b0">   8</text>
+<text x="112" y="183.5" font-size="13.33" fill="#ea76cb">for</text>
+<text x="136" y="183.5" font-size="13.33" fill="#4c4f69"> word </text>
+<text x="184" y="183.5" font-size="13.33" fill="#ea76cb">in</text>
+<text x="200" y="183.5" font-size="13.33" fill="#4c4f69"> text</text>
+<text x="240" y="183.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="248" y="183.5" font-size="13.33" fill="#1e66f5">split_whitespace</text>
+<text x="376" y="183.5" font-size="13.33" fill="#4c4f69">() {</text>
+<rect x="32" y="188" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="201.5" font-size="13.33" fill="#9ca0b0">   7</text>
+<text x="80" y="201.5" font-size="13.33" fill="#4c4f69">        *counts</text>
+<text x="200" y="201.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="208" y="201.5" font-size="13.33" fill="#1e66f5">entry</text>
+<text x="248" y="201.5" font-size="13.33" fill="#4c4f69">(word)</text>
+<text x="296" y="201.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="304" y="201.5" font-size="13.33" fill="#1e66f5">or_insert</text>
+<text x="376" y="201.5" font-size="13.33" fill="#4c4f69">(</text>
+<text x="384" y="201.5" font-size="13.33" fill="#d20f39">0</text>
+<text x="392" y="201.5" font-size="13.33" fill="#4c4f69">) += </text>
+<text x="432" y="201.5" font-size="13.33" fill="#d20f39">1</text>
+<text x="440" y="201.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="206" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="219.5" font-size="13.33" fill="#9ca0b0">   6</text>
+<text x="80" y="219.5" font-size="13.33" fill="#4c4f69">    }</text>
+<rect x="32" y="224" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="237.5" font-size="13.33" fill="#9ca0b0">   5</text>
+<text x="80" y="237.5" font-size="13.33" fill="#4c4f69">    counts</text>
+<rect x="32" y="242" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="255.5" font-size="13.33" fill="#9ca0b0">   4</text>
+<text x="80" y="255.5" font-size="13.33" fill="#4c4f69">}</text>
+<rect x="32" y="260" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="273.5" font-size="13.33" fill="#9ca0b0">   3</text>
+<rect x="32" y="278" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="291.5" font-size="13.33" fill="#9ca0b0">   2</text>
+<text x="80" y="291.5" font-size="13.33" fill="#ea76cb">fn</text>
+<text x="104" y="291.5" font-size="13.33" fill="#1e66f5">main</text>
+<text x="136" y="291.5" font-size="13.33" fill="#4c4f69">() {</text>
+<rect x="32" y="296" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="309.5" font-size="13.33" fill="#9ca0b0">   1</text>
+<text x="112" y="309.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="136" y="309.5" font-size="13.33" fill="#4c4f69"> text = </text>
+<text x="200" y="309.5" font-size="13.33" fill="#40a02b">&quot;the quick brown fox jumps over the lazy dog&quot;</text>
+<text x="560" y="309.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="314" width="48" height="18" fill="#dce0e8"/>
+<rect x="80" y="314" width="696" height="18" fill="#dce0e8"/>
+<text x="40" y="327.5" font-size="13.33" fill="#5c5f77"> 14 </text>
+<text x="112" y="327.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="136" y="327.5" font-size="13.33" fill="#4c4f69"> counts = </text>
+<text x="216" y="327.5" font-size="13.33" fill="#1e66f5">word_counts</text>
+<text x="304" y="327.5" font-size="13.33" fill="#4c4f69">(text)</text>
+<text x="352" y="327.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="112" y="314" width="8" height="18" fill="#4c4f69"/>
+<rect x="32" y="332" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="345.5" font-size="13.33" fill="#9ca0b0">   1</text>
+<text x="112" y="345.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="136" y="345.5" font-size="13.33" fill="#4c4f69"> total</text>
+<text x="184" y="345.5" font-size="13.33" fill="#d20f39">:</text>
+<text x="200" y="345.5" font-size="13.33" fill="#df8e1d">usize</text>
+<text x="240" y="345.5" font-size="13.33" fill="#4c4f69"> = counts</text>
+<text x="312" y="345.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="320" y="345.5" font-size="13.33" fill="#1e66f5">values</text>
+<text x="368" y="345.5" font-size="13.33" fill="#4c4f69">()</text>
+<text x="384" y="345.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="392" y="345.5" font-size="13.33" fill="#1e66f5">sum</text>
+<text x="416" y="345.5" font-size="13.33" fill="#4c4f69">()</text>
+<text x="432" y="345.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="350" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="363.5" font-size="13.33" fill="#9ca0b0">   2</text>
+<text x="112" y="363.5" font-size="13.33" fill="#9ca0b0">// Print a summary, then the most common word.</text>
+<rect x="32" y="368" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="381.5" font-size="13.33" fill="#9ca0b0">   3</text>
+<text x="112" y="381.5" font-size="13.33" fill="#d20f39">println!</text>
+<text x="176" y="381.5" font-size="13.33" fill="#4c4f69">(</text>
+<text x="184" y="381.5" font-size="13.33" fill="#40a02b">&quot;{total} words, {} distinct&quot;</text>
+<text x="408" y="381.5" font-size="13.33" fill="#d20f39">,</text>
+<text x="416" y="381.5" font-size="13.33" fill="#4c4f69"> counts</text>
+<text x="472" y="381.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="480" y="381.5" font-size="13.33" fill="#1e66f5">len</text>
+<text x="504" y="381.5" font-size="13.33" fill="#4c4f69">())</text>
+<text x="528" y="381.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="386" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="399.5" font-size="13.33" fill="#9ca0b0">   4</text>
+<text x="112" y="399.5" font-size="13.33" fill="#ea76cb">if</text>
+<text x="136" y="399.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="168" y="399.5" font-size="13.33" fill="#1e66f5">Some</text>
+<text x="200" y="399.5" font-size="13.33" fill="#4c4f69">((word</text>
+<text x="248" y="399.5" font-size="13.33" fill="#d20f39">,</text>
+<text x="256" y="399.5" font-size="13.33" fill="#4c4f69"> n)) = counts</text>
+<text x="360" y="399.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="368" y="399.5" font-size="13.33" fill="#1e66f5">iter</text>
+<text x="400" y="399.5" font-size="13.33" fill="#4c4f69">()</text>
+<text x="416" y="399.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="424" y="399.5" font-size="13.33" fill="#1e66f5">max_by_key</text>
+<text x="504" y="399.5" font-size="13.33" fill="#4c4f69">(|e| e</text>
+<text x="552" y="399.5" font-size="13.33" fill="#d20f39">.</text>
+<text x="560" y="399.5" font-size="13.33" fill="#d20f39">1</text>
+<text x="568" y="399.5" font-size="13.33" fill="#4c4f69">) {</text>
+<rect x="32" y="404" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="417.5" font-size="13.33" fill="#9ca0b0">   5</text>
+<text x="144" y="417.5" font-size="13.33" fill="#d20f39">eprintln!</text>
+<text x="216" y="417.5" font-size="13.33" fill="#4c4f69">(</text>
+<text x="224" y="417.5" font-size="13.33" fill="#40a02b">&quot;&apos;{word}&apos; appears {n} times&quot;</text>
+<text x="448" y="417.5" font-size="13.33" fill="#4c4f69">)</text>
+<text x="456" y="417.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="422" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="435.5" font-size="13.33" fill="#9ca0b0">   6</text>
+<text x="80" y="435.5" font-size="13.33" fill="#4c4f69">    }</text>
+<rect x="32" y="440" width="48" height="18" fill="#dce0e8"/>
+<text x="40" y="453.5" font-size="13.33" fill="#9ca0b0">   7</text>
+<text x="112" y="453.5" font-size="13.33" fill="#ea76cb">let</text>
+<text x="136" y="453.5" font-size="13.33" fill="#4c4f69"> ratio = total </text>
+<text x="256" y="453.5" font-size="13.33" fill="#ea76cb">as</text>
+<text x="280" y="453.5" font-size="13.33" fill="#df8e1d">f64</text>
+<text x="304" y="453.5" font-size="13.33" fill="#4c4f69"> / </text>
+<text x="328" y="453.5" font-size="13.33" fill="#d20f39">3.0</text>
+<text x="352" y="453.5" font-size="13.33" fill="#d20f39">;</text>
+<rect x="32" y="458" width="744" height="18" fill="#dce0e8"/>
+<rect x="32" y="458" width="64" height="18" fill="#1e66f5"/>
+<text x="32" y="471.5" font-size="13.33" fill="#eff1f5" font-weight="bold"> NORMAL </text>
+<rect x="96" y="458" width="8" height="18" fill="#cbcfd9"/>
+<text x="96" y="471.5" font-size="13.33" fill="#1e66f5"></text>
+<rect x="104" y="458" width="64" height="18" fill="#cbcfd9"/>
+<text x="104" y="471.5" font-size="13.33" fill="#4c4f69">  main </text>
+<rect x="168" y="458" width="8" height="18" fill="#dce0e8"/>
+<text x="168" y="471.5" font-size="13.33" fill="#cbcfd9"></text>
+<rect x="176" y="458" width="24" height="18" fill="#dce0e8"/>
+<text x="176" y="471.5" font-size="13.33" fill="#dea584">  </text>
+<rect x="200" y="458" width="32" height="18" fill="#dce0e8"/>
+<text x="200" y="471.5" font-size="13.33" fill="#5c5f77">src/</text>
+<rect x="232" y="458" width="56" height="18" fill="#dce0e8"/>
+<text x="232" y="471.5" font-size="13.33" fill="#4c4f69" font-weight="bold">main.rs</text>
+<rect x="640" y="458" width="8" height="18" fill="#dce0e8"/>
+<text x="640" y="471.5" font-size="13.33" fill="#cbcfd9"></text>
+<rect x="648" y="458" width="56" height="18" fill="#cbcfd9"/>
+<text x="648" y="471.5" font-size="13.33" fill="#4c4f69"> 14:5  </text>
+<rect x="704" y="458" width="8" height="18" fill="#cbcfd9"/>
+<text x="704" y="471.5" font-size="13.33" fill="#1e66f5"></text>
+<rect x="712" y="458" width="64" height="18" fill="#1e66f5"/>
+<text x="712" y="471.5" font-size="13.33" fill="#eff1f5" font-weight="bold">  13:31</text>
+<rect x="24" y="523" width="767" height="353" fill="#eff1f5" fill-opacity="0.9"/>
+<rect x="22" y="521" width="771" height="357" rx="0" fill="none" stroke="#9ca0b0" stroke-width="4"/>
+<!-- player -->
+<text x="32" y="544.5" font-size="13.33" fill="#1e66f5">1:42/4:05 (320 kbps)</text>
+<text x="32" y="562.5" font-size="13.33" fill="#1e66f5">[playing]</text>
+<text x="360" y="544.5" font-size="13.33" fill="#1e66f5" font-weight="bold">Night Drive</text>
+<text x="280" y="562.5" font-size="13.33" fill="#df8e1d" font-weight="bold">Neon Arcade</text>
+<text x="368" y="562.5" font-size="13.33" fill="#1e66f5"> - </text>
+<text x="392" y="562.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="464" y="562.5" font-size="13.33" fill="#1e66f5"> (</text>
+<text x="480" y="562.5" font-size="13.33" fill="#df8e1d">2023</text>
+<text x="512" y="562.5" font-size="13.33" fill="#1e66f5">)</text>
+<text x="712" y="544.5" font-size="13.33" fill="#ea76cb">Vol: 80%</text>
+<text x="712" y="562.5" font-size="13.33" fill="#ea76cb" font-weight="bold">[-z----]</text>
+<path d="M32 576L776 576" stroke="#1e66f5" stroke-width="1"/>
+<text x="168" y="598.5" font-size="13.33" fill="#1e66f5">Playlist (22 items, length: 1 hour, 39 minutes, 31 seconds)</text>
+<path d="M32 612L776 612" stroke="#1e66f5" stroke-width="1"/>
+<text x="32" y="634.5" font-size="13.33" fill="#1e66f5">Artist</text>
+<text x="168" y="634.5" font-size="13.33" fill="#1e66f5">Track</text>
+<text x="216" y="634.5" font-size="13.33" fill="#1e66f5">Title</text>
+<text x="568" y="634.5" font-size="13.33" fill="#1e66f5">Album</text>
+<text x="704" y="634.5" font-size="13.33" fill="#1e66f5">Time</text>
+<path d="M32 648L776 648" stroke="#1e66f5" stroke-width="1"/>
+<text x="32" y="670.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="670.5" font-size="13.33" fill="#40a02b">01</text>
+<text x="216" y="670.5" font-size="13.33" fill="#4c4f69">Static Bloom</text>
+<text x="568" y="670.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="670.5" font-size="13.33" fill="#ea76cb">3:51</text>
+<text x="32" y="688.5" font-size="13.33" fill="#1e66f5" font-weight="bold">Neon Arcade</text>
+<text x="168" y="688.5" font-size="13.33" fill="#40a02b" font-weight="bold">02</text>
+<text x="216" y="688.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Night Drive</text>
+<text x="568" y="688.5" font-size="13.33" fill="#179299" font-weight="bold">Afterglow</text>
+<text x="704" y="688.5" font-size="13.33" fill="#ea76cb" font-weight="bold">4:05</text>
+<text x="32" y="706.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="706.5" font-size="13.33" fill="#40a02b">03</text>
+<text x="216" y="706.5" font-size="13.33" fill="#4c4f69">Glass Harbor</text>
+<text x="568" y="706.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="706.5" font-size="13.33" fill="#ea76cb">5:12</text>
+<text x="32" y="724.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="724.5" font-size="13.33" fill="#40a02b">04</text>
+<text x="216" y="724.5" font-size="13.33" fill="#4c4f69">Low Tide</text>
+<text x="568" y="724.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="724.5" font-size="13.33" fill="#ea76cb">3:28</text>
+<text x="32" y="742.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="742.5" font-size="13.33" fill="#40a02b">05</text>
+<text x="216" y="742.5" font-size="13.33" fill="#4c4f69">Paper Moon Motel</text>
+<text x="568" y="742.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="742.5" font-size="13.33" fill="#ea76cb">4:33</text>
+<text x="32" y="760.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="760.5" font-size="13.33" fill="#40a02b">06</text>
+<text x="216" y="760.5" font-size="13.33" fill="#4c4f69">Signal Fire</text>
+<text x="568" y="760.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="760.5" font-size="13.33" fill="#ea76cb">3:57</text>
+<text x="32" y="778.5" font-size="13.33" fill="#1e66f5">Neon Arcade</text>
+<text x="168" y="778.5" font-size="13.33" fill="#40a02b">07</text>
+<text x="216" y="778.5" font-size="13.33" fill="#4c4f69">Overpass</text>
+<text x="568" y="778.5" font-size="13.33" fill="#179299">Afterglow</text>
+<text x="704" y="778.5" font-size="13.33" fill="#ea76cb">6:14</text>
+<text x="32" y="796.5" font-size="13.33" fill="#1e66f5">Paper Lanterns</text>
+<text x="168" y="796.5" font-size="13.33" fill="#40a02b">01</text>
+<text x="216" y="796.5" font-size="13.33" fill="#4c4f69">Slow Orbit</text>
+<text x="568" y="796.5" font-size="13.33" fill="#179299">Small Hours</text>
+<text x="704" y="796.5" font-size="13.33" fill="#ea76cb">4:44</text>
+<text x="32" y="814.5" font-size="13.33" fill="#1e66f5">Paper Lanterns</text>
+<text x="168" y="814.5" font-size="13.33" fill="#40a02b">02</text>
+<text x="216" y="814.5" font-size="13.33" fill="#4c4f69">Cedar Street</text>
+<text x="568" y="814.5" font-size="13.33" fill="#179299">Small Hours</text>
+<text x="704" y="814.5" font-size="13.33" fill="#ea76cb">3:09</text>
+<text x="32" y="832.5" font-size="13.33" fill="#ea76cb" font-weight="bold">--------------------------------------&gt;</text>
+<rect x="809" y="54" width="767" height="386" fill="#eff1f5" fill-opacity="0"/>
+<rect x="807" y="52" width="771" height="390" rx="0" fill="none" stroke="#9ca0b0" stroke-width="4"/>
+<!-- files -->
+<rect x="809" y="54" width="767" height="38" fill="#eff1f5" fill-opacity="0.85"/>
+<rect x="809" y="414" width="767" height="26" fill="#eff1f5" fill-opacity="0.85"/>
+<rect x="809" y="92" width="150" height="322" fill="#e3e4e8" fill-opacity="0.85"/>
+<rect x="959" y="92" width="617" height="322" fill="#d7d8dc" fill-opacity="0.85"/>
+<clipPath id="files"><rect x="809" y="54" width="767" height="386"/></clipPath><g clip-path="url(#files)">
+<text x="825" y="78.13" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="855" y="78.13" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="885" y="78.13" font-size="14.67" fill="#9ca0b0" text-anchor="middle"></text>
+<text x="915" y="78.13" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="945" y="78.13" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<path d="M969.5 67L975 67L976.5 68.5L984.5 68.5L984.5 78.5L969.5 78.5Z" fill="#174db8"/>
+<rect x="969.5" y="70" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="969.5" y="70" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="78.13" font-size="14.67" fill="#4c4f69">/home/user/</text>
+<text x="1558" y="78.13" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="817" y="114" font-size="14.67" fill="#4c4f69" font-weight="bold">Places</text>
+<text x="831" y="137" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="847" y="137" font-size="14.67" fill="#4c4f69">Computer</text>
+<text x="831" y="157" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="847" y="157" font-size="14.67" fill="#4c4f69">user</text>
+<path d="M823.5 166L829 166L830.5 167.5L838.5 167.5L838.5 177.5L823.5 177.5Z" fill="#174db8"/>
+<rect x="823.5" y="169" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="169" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="177" font-size="14.67" fill="#4c4f69">Desktop</text>
+<text x="831" y="197" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="847" y="197" font-size="14.67" fill="#4c4f69">Recent</text>
+<text x="831" y="217" font-size="14.67" fill="#4c4f69" text-anchor="middle"></text>
+<text x="847" y="217" font-size="14.67" fill="#4c4f69">Trash</text>
+<path d="M823.5 226L829 226L830.5 227.5L838.5 227.5L838.5 237.5L823.5 237.5Z" fill="#174db8"/>
+<rect x="823.5" y="229" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="229" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="237" font-size="14.67" fill="#4c4f69">Documents</text>
+<path d="M823.5 246L829 246L830.5 247.5L838.5 247.5L838.5 257.5L823.5 257.5Z" fill="#174db8"/>
+<rect x="823.5" y="249" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="249" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="257" font-size="14.67" fill="#4c4f69">Downloads</text>
+<path d="M823.5 266L829 266L830.5 267.5L838.5 267.5L838.5 277.5L823.5 277.5Z" fill="#174db8"/>
+<rect x="823.5" y="269" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="269" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="277" font-size="14.67" fill="#4c4f69">Music</text>
+<path d="M823.5 286L829 286L830.5 287.5L838.5 287.5L838.5 297.5L823.5 297.5Z" fill="#174db8"/>
+<rect x="823.5" y="289" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="289" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="297" font-size="14.67" fill="#4c4f69">Pictures</text>
+<path d="M823.5 306L829 306L830.5 307.5L838.5 307.5L838.5 317.5L823.5 317.5Z" fill="#174db8"/>
+<rect x="823.5" y="309" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="823.5" y="309" width="15" height="0.75" fill="#6294f8"/>
+<text x="847" y="317" font-size="14.67" fill="#4c4f69">Videos</text>
+<text x="967" y="110.13" font-size="14.67" fill="#4c4f69">Name</text>
+<text x="1213.8" y="110.13" font-size="14.67" fill="#4c4f69">Size</text>
+<text x="1306.35" y="110.13" font-size="14.67" fill="#4c4f69">Type</text>
+<text x="1448.26" y="110.13" font-size="14.67" fill="#4c4f69">Date Modified</text>
+<text x="1193.8" y="110.13" font-size="14.67" fill="#4c4f69" text-anchor="end">▲</text>
+<path d="M967.5 123L973 123L974.5 124.5L982.5 124.5L982.5 134.5L967.5 134.5Z" fill="#174db8"/>
+<rect x="967.5" y="126" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="126" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="134.13" font-size="14.67" fill="#4c4f69">Desktop</text>
+<text x="1213.8" y="134.13" font-size="14.67" fill="#4c4f69">3 items</text>
+<text x="1306.35" y="134.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="134.13" font-size="14.67" fill="#4c4f69">Thursday</text>
+<path d="M967.5 145L973 145L974.5 146.5L982.5 146.5L982.5 156.5L967.5 156.5Z" fill="#174db8"/>
+<rect x="967.5" y="148" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="148" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="156.13" font-size="14.67" fill="#4c4f69">Documents</text>
+<text x="1213.8" y="156.13" font-size="14.67" fill="#4c4f69">29 items</text>
+<text x="1306.35" y="156.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="156.13" font-size="14.67" fill="#4c4f69">Yesterday</text>
+<path d="M967.5 167L973 167L974.5 168.5L982.5 168.5L982.5 178.5L967.5 178.5Z" fill="#174db8"/>
+<rect x="967.5" y="170" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="170" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="178.13" font-size="14.67" fill="#4c4f69">Downloads</text>
+<text x="1213.8" y="178.13" font-size="14.67" fill="#4c4f69">42 items</text>
+<text x="1306.35" y="178.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="178.13" font-size="14.67" fill="#4c4f69">11/10/2026</text>
+<path d="M967.5 189L973 189L974.5 190.5L982.5 190.5L982.5 200.5L967.5 200.5Z" fill="#174db8"/>
+<rect x="967.5" y="192" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="192" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="200.13" font-size="14.67" fill="#4c4f69">Music</text>
+<text x="1213.8" y="200.13" font-size="14.67" fill="#4c4f69">103 items</text>
+<text x="1306.35" y="200.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="200.13" font-size="14.67" fill="#4c4f69">06/14/2026</text>
+<path d="M967.5 211L973 211L974.5 212.5L982.5 212.5L982.5 222.5L967.5 222.5Z" fill="#174db8"/>
+<rect x="967.5" y="214" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="214" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="222.13" font-size="14.67" fill="#4c4f69">Pictures</text>
+<text x="1213.8" y="222.13" font-size="14.67" fill="#4c4f69">8 items</text>
+<text x="1306.35" y="222.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="222.13" font-size="14.67" fill="#4c4f69">08/25/2026</text>
+<rect x="959" y="228" width="617" height="22" fill="#1e66f5" fill-opacity="0.3"/>
+<path d="M967.5 233L973 233L974.5 234.5L982.5 234.5L982.5 244.5L967.5 244.5Z" fill="#174db8"/>
+<rect x="967.5" y="236" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="236" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="244.13" font-size="14.67" fill="#4c4f69">Projects</text>
+<text x="1213.8" y="244.13" font-size="14.67" fill="#4c4f69">12 items</text>
+<text x="1306.35" y="244.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="244.13" font-size="14.67" fill="#4c4f69">Today</text>
+<path d="M967.5 255L973 255L974.5 256.5L982.5 256.5L982.5 266.5L967.5 266.5Z" fill="#174db8"/>
+<rect x="967.5" y="258" width="15" height="8.5" rx="0.75" fill="#1e66f5"/>
+<rect x="967.5" y="258" width="15" height="0.75" fill="#6294f8"/>
+<text x="991" y="266.13" font-size="14.67" fill="#4c4f69">Videos</text>
+<text x="1213.8" y="266.13" font-size="14.67" fill="#4c4f69">5 items</text>
+<text x="1306.35" y="266.13" font-size="14.67" fill="#4c4f69">Folder</text>
+<text x="1448.26" y="266.13" font-size="14.67" fill="#4c4f69">09/24/2026</text>
+<path d="M969.5 275.5L977 275.5L980.5 279L980.5 290.5L969.5 290.5Z" fill="#e4e4e4"/>
+<path d="M977 275.5L980.5 279L977 279Z" fill="#b4b4b4"/>
+<rect x="971.5" y="284" width="7" height="3" fill="#9ca0b0"/>
+<text x="991" y="288.13" font-size="14.67" fill="#4c4f69">notes.md</text>
+<text x="1213.8" y="288.13" font-size="14.67" fill="#4c4f69">4.2 KiB</text>
+<text x="1306.35" y="288.13" font-size="14.67" fill="#4c4f69">Markdown docu…</text>
+<text x="1448.26" y="288.13" font-size="14.67" fill="#4c4f69">Today</text>
+<path d="M969.5 297.5L977 297.5L980.5 301L980.5 312.5L969.5 312.5Z" fill="#e4e4e4"/>
+<path d="M977 297.5L980.5 301L977 301Z" fill="#b4b4b4"/>
+<rect x="971.5" y="306" width="7" height="3" fill="#9ca0b0"/>
+<text x="991" y="310.13" font-size="14.67" fill="#4c4f69">setup.sh</text>
+<text x="1213.8" y="310.13" font-size="14.67" fill="#4c4f69">1.8 KiB</text>
+<text x="1306.35" y="310.13" font-size="14.67" fill="#4c4f69">Shell script</text>
+<text x="1448.26" y="310.13" font-size="14.67" fill="#4c4f69">10/02/2026</text>
+<path d="M969.5 319.5L977 319.5L980.5 323L980.5 334.5L969.5 334.5Z" fill="#e4e4e4"/>
+<path d="M977 319.5L980.5 323L977 323Z" fill="#b4b4b4"/>
+<rect x="971.5" y="328" width="7" height="3" fill="#9ca0b0"/>
+<text x="991" y="332.13" font-size="14.67" fill="#4c4f69">wallpaper.jpg</text>
+<text x="1213.8" y="332.13" font-size="14.67" fill="#4c4f69">2.4 MiB</text>
+<text x="1306.35" y="332.13" font-size="14.67" fill="#4c4f69">JPEG image</text>
+<text x="1448.26" y="332.13" font-size="14.67" fill="#4c4f69">11/02/2026</text>
+<text x="817" y="432.13" font-size="14.67" fill="#4c4f69">7 folders  |  3 files: 2.4 MiB  |  Free space: 431.0 GiB</text>
+</g>
+<rect x="809" y="458" width="767" height="418" fill="#eff1f5" fill-opacity="0.9"/>
+<rect x="807" y="456" width="771" height="422" rx="0" fill="none" stroke="#9ca0b0" stroke-width="4"/>
+<!-- btop -->
+<path d="M821 597V479A4 4 0 0 1 825 475H837V484M877 484V475H885V484M925 484V475H933V484M1005 484V475H1149V484M1221 484V475H1453V484M1541 484V475H1553A4 4 0 0 1 1557 479V597A4 4 0 0 1 1553 601H825A4 4 0 0 1 821 597" fill="none" stroke="#d20f39" stroke-width="1"/>
+<text x="841" y="479.5" font-size="13.33" fill="#df8e1d" font-weight="bold">¹</text>
+<text x="849" y="479.5" font-size="13.33" fill="#4c4f69" font-weight="bold">cpu</text>
+<text x="889" y="479.5" font-size="13.33" fill="#df8e1d" font-weight="bold">m</text>
+<text x="897" y="479.5" font-size="13.33" fill="#4c4f69" font-weight="bold">enu</text>
+<text x="937" y="479.5" font-size="13.33" fill="#df8e1d" font-weight="bold">p</text>
+<text x="945" y="479.5" font-size="13.33" fill="#4c4f69" font-weight="bold">reset *</text>
+<text x="1153" y="479.5" font-size="13.33" fill="#4c4f69" font-weight="bold">13:31:27</text>
+<text x="1457" y="479.5" font-size="13.33" fill="#df8e1d" font-weight="bold">-</text>
+<text x="1465" y="479.5" font-size="13.33" fill="#4c4f69" font-weight="bold"> 2000ms </text>
+<text x="1529" y="479.5" font-size="13.33" fill="#df8e1d" font-weight="bold">+</text>
+<path d="M826 534h2v2h-2zM830 534h2v2h-2zM834 534h2v2h-2zM838 534h2v2h-2zM838 530h2v2h-2zM842 534h2v2h-2zM842 530h2v2h-2zM842 526h2v2h-2zM842 522h2v2h-2zM846 534h2v2h-2zM846 530h2v2h-2zM846 526h2v2h-2zM846 522h2v2h-2zM850 534h2v2h-2zM850 530h2v2h-2zM850 526h2v2h-2zM850 522h2v2h-2zM854 534h2v2h-2zM854 530h2v2h-2zM854 526h2v2h-2zM858 534h2v2h-2zM862 534h2v2h-2zM866 534h2v2h-2zM870 534h2v2h-2zM874 534h2v2h-2zM878 534h2v2h-2zM878 530h2v2h-2zM882 534h2v2h-2zM882 530h2v2h-2zM886 534h2v2h-2zM890 534h2v2h-2zM894 534h2v2h-2zM898 534h2v2h-2zM902 534h2v2h-2zM906 534h2v2h-2zM910 534h2v2h-2zM914 534h2v2h-2zM918 534h2v2h-2zM922 534h2v2h-2zM926 534h2v2h-2zM926 530h2v2h-2zM930 534h2v2h-2zM930 530h2v2h-2zM930 526h2v2h-2zM930 522h2v2h-2zM934 534h2v2h-2zM934 530h2v2h-2zM934 526h2v2h-2zM934 522h2v2h-2zM938 534h2v2h-2zM938 530h2v2h-2zM938 526h2v2h-2zM938 522h2v2h-2zM942 534h2v2h-2zM942 530h2v2h-2zM946 534h2v2h-2zM950 534h2v2h-2zM954 534h2v2h-2zM958 534h2v2h-2zM958 530h2v2h-2zM962 534h2v2h-2zM962 530h2v2h-2zM966 534h2v2h-2zM970 534h2v2h-2zM974 534h2v2h-2zM978 534h2v2h-2zM982 534h2v2h-2zM986 534h2v2h-2zM990 534h2v2h-2zM994 534h2v2h-2zM998 534h2v2h-2zM1002 534h2v2h-2zM1006 534h2v2h-2zM1010 534h2v2h-2zM1014 534h2v2h-2zM1018 534h2v2h-2zM1018 530h2v2h-2zM1022 534h2v2h-2zM1022 530h2v2h-2zM1026 534h2v2h-2zM1026 530h2v2h-2zM1030 534h2v2h-2zM1034 534h2v2h-2zM1038 534h2v2h-2zM1042 534h2v2h-2zM1046 534h2v2h-2zM1050 534h2v2h-2zM1054 534h2v2h-2zM1058 534h2v2h-2zM1062 534h2v2h-2zM1066 534h2v2h-2zM1070 534h2v2h-2zM1074 534h2v2h-2zM1078 534h2v2h-2zM1082 534h2v2h-2zM1086 534h2v2h-2zM1090 534h2v2h-2zM1094 534h2v2h-2zM1094 530h2v2h-2zM1098 534h2v2h-2zM1098 530h2v2h-2zM1098 526h2v2h-2zM1098 522h2v2h-2zM1102 534h2v2h-2zM1102 530h2v2h-2zM1102 526h2v2h-2zM1102 522h2v2h-2zM1106 534h2v2h-2zM1106 530h2v2h-2zM1106 526h2v2h-2zM1106 522h2v2h-2zM1110 534h2v2h-2zM1110 530h2v2h-2zM1110 526h2v2h-2zM1114 534h2v2h-2zM1118 534h2v2h-2zM1122 534h2v2h-2zM1126 534h2v2h-2zM1130 534h2v2h-2zM1134 534h2v2h-2zM1134 530h2v2h-2zM1138 534h2v2h-2zM1138 530h2v2h-2zM1142 534h2v2h-2zM1146 534h2v2h-2zM1150 534h2v2h-2zM1154 534h2v2h-2zM1158 534h2v2h-2zM1162 534h2v2h-2zM1166 534h2v2h-2zM1170 534h2v2h-2zM1174 534h2v2h-2zM1178 534h2v2h-2zM1182 534h2v2h-2zM1182 530h2v2h-2zM1186 534h2v2h-2zM1186 530h2v2h-2zM1186 526h2v2h-2zM1186 522h2v2h-2zM1190 534h2v2h-2zM1190 530h2v2h-2zM1190 526h2v2h-2zM1190 522h2v2h-2zM1194 534h2v2h-2zM1194 530h2v2h-2zM1194 526h2v2h-2zM1194 522h2v2h-2zM1198 534h2v2h-2zM1198 530h2v2h-2zM1202 534h2v2h-2zM1206 534h2v2h-2zM1210 534h2v2h-2zM1214 534h2v2h-2zM1214 530h2v2h-2zM1218 534h2v2h-2zM1218 530h2v2h-2zM1222 534h2v2h-2z" fill="#577b74"/>
+<path d="M842 516h2v2h-2zM846 516h2v2h-2zM846 512h2v2h-2zM846 508h2v2h-2zM846 504h2v2h-2zM850 516h2v2h-2zM850 512h2v2h-2zM850 508h2v2h-2zM850 504h2v2h-2zM934 516h2v2h-2zM934 512h2v2h-2zM1098 516h2v2h-2zM1102 516h2v2h-2zM1102 512h2v2h-2zM1102 508h2v2h-2zM1102 504h2v2h-2zM1106 516h2v2h-2zM1106 512h2v2h-2zM1106 508h2v2h-2zM1106 504h2v2h-2zM1190 516h2v2h-2zM1190 512h2v2h-2z" fill="#577b74"/>
+<path d="M846 498h2v2h-2zM1102 498h2v2h-2z" fill="#d84e2b"/>
+<path d="M826 540h2v2h-2zM830 540h2v2h-2zM834 540h2v2h-2zM838 540h2v2h-2zM838 544h2v2h-2zM842 540h2v2h-2zM842 544h2v2h-2zM842 548h2v2h-2zM842 552h2v2h-2zM846 540h2v2h-2zM846 544h2v2h-2zM846 548h2v2h-2zM846 552h2v2h-2zM850 540h2v2h-2zM850 544h2v2h-2zM850 548h2v2h-2zM850 552h2v2h-2zM854 540h2v2h-2zM854 544h2v2h-2zM854 548h2v2h-2zM858 540h2v2h-2zM862 540h2v2h-2zM866 540h2v2h-2zM870 540h2v2h-2zM874 540h2v2h-2zM878 540h2v2h-2zM878 544h2v2h-2zM882 540h2v2h-2zM882 544h2v2h-2zM886 540h2v2h-2zM890 540h2v2h-2zM894 540h2v2h-2zM898 540h2v2h-2zM902 540h2v2h-2zM906 540h2v2h-2zM910 540h2v2h-2zM914 540h2v2h-2zM918 540h2v2h-2zM922 540h2v2h-2zM926 540h2v2h-2zM926 544h2v2h-2zM930 540h2v2h-2zM930 544h2v2h-2zM930 548h2v2h-2zM930 552h2v2h-2zM934 540h2v2h-2zM934 544h2v2h-2zM934 548h2v2h-2zM934 552h2v2h-2zM938 540h2v2h-2zM938 544h2v2h-2zM938 548h2v2h-2zM938 552h2v2h-2zM942 540h2v2h-2zM942 544h2v2h-2zM946 540h2v2h-2zM950 540h2v2h-2zM954 540h2v2h-2zM958 540h2v2h-2zM958 544h2v2h-2zM962 540h2v2h-2zM962 544h2v2h-2zM966 540h2v2h-2zM970 540h2v2h-2zM974 540h2v2h-2zM978 540h2v2h-2zM982 540h2v2h-2zM986 540h2v2h-2zM990 540h2v2h-2zM994 540h2v2h-2zM998 540h2v2h-2zM1002 540h2v2h-2zM1006 540h2v2h-2zM1010 540h2v2h-2zM1014 540h2v2h-2zM1018 540h2v2h-2zM1018 544h2v2h-2zM1022 540h2v2h-2zM1022 544h2v2h-2zM1026 540h2v2h-2zM1026 544h2v2h-2zM1030 540h2v2h-2zM1034 540h2v2h-2zM1038 540h2v2h-2zM1042 540h2v2h-2zM1046 540h2v2h-2zM1050 540h2v2h-2zM1054 540h2v2h-2zM1058 540h2v2h-2zM1062 540h2v2h-2zM1066 540h2v2h-2zM1070 540h2v2h-2zM1074 540h2v2h-2zM1078 540h2v2h-2zM1082 540h2v2h-2zM1086 540h2v2h-2zM1090 540h2v2h-2zM1094 540h2v2h-2zM1094 544h2v2h-2zM1098 540h2v2h-2zM1098 544h2v2h-2zM1098 548h2v2h-2zM1098 552h2v2h-2zM1102 540h2v2h-2zM1102 544h2v2h-2zM1102 548h2v2h-2zM1102 552h2v2h-2zM1106 540h2v2h-2zM1106 544h2v2h-2zM1106 548h2v2h-2zM1106 552h2v2h-2zM1110 540h2v2h-2zM1110 544h2v2h-2zM1110 548h2v2h-2zM1114 540h2v2h-2zM1118 540h2v2h-2zM1122 540h2v2h-2zM1126 540h2v2h-2zM1130 540h2v2h-2zM1134 540h2v2h-2zM1134 544h2v2h-2zM1138 540h2v2h-2zM1138 544h2v2h-2zM1142 540h2v2h-2zM1146 540h2v2h-2zM1150 540h2v2h-2zM1154 540h2v2h-2zM1158 540h2v2h-2zM1162 540h2v2h-2zM1166 540h2v2h-2zM1170 540h2v2h-2zM1174 540h2v2h-2zM1178 540h2v2h-2zM1182 540h2v2h-2zM1182 544h2v2h-2zM1186 540h2v2h-2zM1186 544h2v2h-2zM1186 548h2v2h-2zM1186 552h2v2h-2zM1190 540h2v2h-2zM1190 544h2v2h-2zM1190 548h2v2h-2zM1190 552h2v2h-2zM1194 540h2v2h-2zM1194 544h2v2h-2zM1194 548h2v2h-2zM1194 552h2v2h-2zM1198 540h2v2h-2zM1198 544h2v2h-2zM1202 540h2v2h-2zM1206 540h2v2h-2zM1210 540h2v2h-2zM1214 540h2v2h-2zM1214 544h2v2h-2zM1218 540h2v2h-2zM1218 544h2v2h-2zM1222 540h2v2h-2z" fill="#577b74"/>
+<path d="M842 558h2v2h-2zM846 558h2v2h-2zM846 562h2v2h-2zM846 566h2v2h-2zM846 570h2v2h-2zM850 558h2v2h-2zM850 562h2v2h-2zM850 566h2v2h-2zM850 570h2v2h-2zM934 558h2v2h-2zM934 562h2v2h-2zM1098 558h2v2h-2zM1102 558h2v2h-2zM1102 562h2v2h-2zM1102 566h2v2h-2zM1102 570h2v2h-2zM1106 558h2v2h-2zM1106 562h2v2h-2zM1106 566h2v2h-2zM1106 570h2v2h-2zM1190 558h2v2h-2zM1190 562h2v2h-2z" fill="#577b74"/>
+<path d="M846 576h2v2h-2zM1102 576h2v2h-2z" fill="#d84e2b"/>
+<text x="833" y="587.5" font-size="13.33" fill="#a20c2c">up 3d 04:12</text>
+<path d="M1237 579V497A4 4 0 0 1 1241 493H1245V502M1349 502V493H1477V502M1541 502V493H1545A4 4 0 0 1 1549 497V579A4 4 0 0 1 1545 583H1241A4 4 0 0 1 1237 579" fill="none" stroke="#9ca0b0" stroke-width="1"/>
+<text x="1249" y="497.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Ryzen 5 7600</text>
+<text x="1481" y="497.5" font-size="13.33" fill="#4c4f69" font-weight="bold">4.7 GHz</text>
+<text x="1241" y="515.5" font-size="13.33" fill="#4c4f69" font-weight="bold">CPU </text>
+<rect x="1274" y="508" width="6" height="6" fill="#d84e2b"/>
+<rect x="1282" y="508" width="6" height="6" fill="#c75435"/>
+<rect x="1290" y="508" width="6" height="6" fill="#b65a3e"/>
+<rect x="1298" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1306" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1314" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1322" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1330" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1338" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1346" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1354" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1362" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1370" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1378" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1386" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1394" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1402" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1410" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1418" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1426" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1434" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1442" y="508" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1450" y="508" width="6" height="6" fill="#cbcfd9"/>
+<text x="1457" y="515.5" font-size="13.33" fill="#aa5e45">  12%</text>
+<text x="1497" y="515.5" font-size="13.33" fill="#de891e">  52°C</text>
+<text x="1241" y="533.5" font-size="13.33" fill="#4c4f69">C0</text>
+<text x="1257" y="533.5" font-size="13.33" fill="#c15638">   6%</text>
+<text x="1297" y="533.5" font-size="13.33" fill="#d98f1e"> 48°C</text>
+<text x="1241" y="551.5" font-size="13.33" fill="#4c4f69">C1</text>
+<text x="1257" y="551.5" font-size="13.33" fill="#876b59">  21%</text>
+<text x="1297" y="551.5" font-size="13.33" fill="#df8b1e"> 51°C</text>
+<text x="1345" y="533.5" font-size="13.33" fill="#4c4f69">C2</text>
+<text x="1361" y="533.5" font-size="13.33" fill="#cc5232">   3%</text>
+<text x="1401" y="533.5" font-size="13.33" fill="#d58f1e"> 47°C</text>
+<rect x="1340.5" y="520" width="1" height="36" fill="#9ca0b0"/>
+<text x="1345" y="551.5" font-size="13.33" fill="#4c4f69">C3</text>
+<text x="1361" y="551.5" font-size="13.33" fill="#45827f">  38%</text>
+<text x="1401" y="551.5" font-size="13.33" fill="#de8120"> 55°C</text>
+<text x="1449" y="533.5" font-size="13.33" fill="#4c4f69">C4</text>
+<text x="1465" y="533.5" font-size="13.33" fill="#b55a3f">   9%</text>
+<text x="1505" y="533.5" font-size="13.33" fill="#dc8e1d"> 49°C</text>
+<rect x="1444.5" y="520" width="1" height="36" fill="#9ca0b0"/>
+<text x="1449" y="551.5" font-size="13.33" fill="#4c4f69">C5</text>
+<text x="1465" y="551.5" font-size="13.33" fill="#d0512f">   2%</text>
+<text x="1505" y="551.5" font-size="13.33" fill="#d28f1e"> 46°C</text>
+<text x="1353" y="569.5" font-size="13.33" fill="#4c4f69">Load avg: 0.84 0.71 0.66</text>
+<path d="M821 741V623A4 4 0 0 1 825 619H837V628M877 628V619H989V628M1037 628V619H1101V628M1125 628V619H1137A4 4 0 0 1 1141 623V741A4 4 0 0 1 1137 745H825A4 4 0 0 1 821 741" fill="none" stroke="#40a02b" stroke-width="1"/>
+<text x="841" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">²</text>
+<text x="849" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">mem</text>
+<text x="993" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">disks</text>
+<text x="1105" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">i</text>
+<text x="1113" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">o</text>
+<path d="M981 619L981 745" stroke="#9ca0b0" stroke-width="1"/>
+<text x="825" y="641.5" font-size="13.33" fill="#4c4f69">Total:</text>
+<text x="913" y="641.5" font-size="13.33" fill="#4c4f69">31.2 GiB</text>
+<text x="825" y="659.5" font-size="13.33" fill="#4c4f69">Used:</text>
+<text x="921" y="659.5" font-size="13.33" fill="#4c4f69">9.4 GiB</text>
+<path d="M826 678h2v2h-2zM826 674h2v2h-2zM830 678h2v2h-2zM830 674h2v2h-2zM834 678h2v2h-2zM834 674h2v2h-2zM838 678h2v2h-2zM838 674h2v2h-2zM842 678h2v2h-2zM842 674h2v2h-2zM846 678h2v2h-2zM846 674h2v2h-2zM850 678h2v2h-2zM850 674h2v2h-2zM854 678h2v2h-2zM854 674h2v2h-2zM858 678h2v2h-2zM858 674h2v2h-2zM862 678h2v2h-2zM862 674h2v2h-2zM866 678h2v2h-2zM866 674h2v2h-2zM870 678h2v2h-2zM870 674h2v2h-2zM874 678h2v2h-2zM874 674h2v2h-2zM878 678h2v2h-2zM878 674h2v2h-2zM882 678h2v2h-2zM882 674h2v2h-2zM886 678h2v2h-2zM886 674h2v2h-2zM890 678h2v2h-2zM890 674h2v2h-2zM894 678h2v2h-2zM894 674h2v2h-2zM898 678h2v2h-2zM898 674h2v2h-2zM902 678h2v2h-2zM902 674h2v2h-2zM906 678h2v2h-2zM906 674h2v2h-2zM910 678h2v2h-2zM910 674h2v2h-2zM914 678h2v2h-2zM914 674h2v2h-2zM918 678h2v2h-2zM918 674h2v2h-2zM922 678h2v2h-2zM922 674h2v2h-2zM926 678h2v2h-2zM926 674h2v2h-2zM930 678h2v2h-2zM930 674h2v2h-2zM934 678h2v2h-2zM934 674h2v2h-2z" fill="#9b6f2b"/>
+<text x="953" y="677.5" font-size="13.33" fill="#4c4f69">30%</text>
+<text x="825" y="695.5" font-size="13.33" fill="#4c4f69">Available:</text>
+<text x="913" y="695.5" font-size="13.33" fill="#4c4f69">21.8 GiB</text>
+<path d="M826 714h2v2h-2zM826 710h2v2h-2zM826 706h2v2h-2zM830 714h2v2h-2zM830 710h2v2h-2zM830 706h2v2h-2zM834 714h2v2h-2zM834 710h2v2h-2zM834 706h2v2h-2zM838 714h2v2h-2zM838 710h2v2h-2zM838 706h2v2h-2zM842 714h2v2h-2zM842 710h2v2h-2zM842 706h2v2h-2zM846 714h2v2h-2zM846 710h2v2h-2zM846 706h2v2h-2zM850 714h2v2h-2zM850 710h2v2h-2zM850 706h2v2h-2zM854 714h2v2h-2zM854 710h2v2h-2zM854 706h2v2h-2zM858 714h2v2h-2zM858 710h2v2h-2zM858 706h2v2h-2zM862 714h2v2h-2zM862 710h2v2h-2zM862 706h2v2h-2zM866 714h2v2h-2zM866 710h2v2h-2zM866 706h2v2h-2zM870 714h2v2h-2zM870 710h2v2h-2zM870 706h2v2h-2zM874 714h2v2h-2zM874 710h2v2h-2zM874 706h2v2h-2zM878 714h2v2h-2zM878 710h2v2h-2zM878 706h2v2h-2zM882 714h2v2h-2zM882 710h2v2h-2zM882 706h2v2h-2zM886 714h2v2h-2zM886 710h2v2h-2zM886 706h2v2h-2zM890 714h2v2h-2zM890 710h2v2h-2zM890 706h2v2h-2zM894 714h2v2h-2zM894 710h2v2h-2zM894 706h2v2h-2zM898 714h2v2h-2zM898 710h2v2h-2zM898 706h2v2h-2zM902 714h2v2h-2zM902 710h2v2h-2zM902 706h2v2h-2zM906 714h2v2h-2zM906 710h2v2h-2zM906 706h2v2h-2zM910 714h2v2h-2zM910 710h2v2h-2zM910 706h2v2h-2zM914 714h2v2h-2zM914 710h2v2h-2zM914 706h2v2h-2zM918 714h2v2h-2zM918 710h2v2h-2zM918 706h2v2h-2zM922 714h2v2h-2zM922 710h2v2h-2zM922 706h2v2h-2zM926 714h2v2h-2zM926 710h2v2h-2zM926 706h2v2h-2zM930 714h2v2h-2zM930 710h2v2h-2zM930 706h2v2h-2zM934 714h2v2h-2zM934 710h2v2h-2zM934 706h2v2h-2z" fill="#e04d91"/>
+<text x="953" y="713.5" font-size="13.33" fill="#4c4f69">70%</text>
+<text x="985" y="641.5" font-size="13.33" fill="#4c4f69">root</text>
+<text x="1073" y="641.5" font-size="13.33" fill="#4c4f69">98.0 GiB</text>
+<text x="985" y="659.5" font-size="13.33" fill="#4c4f69">Used: 42% </text>
+<rect x="1066" y="652" width="6" height="6" fill="#40a02b"/>
+<rect x="1074" y="652" width="6" height="6" fill="#628e2b"/>
+<rect x="1082" y="652" width="6" height="6" fill="#847c2b"/>
+<rect x="1090" y="652" width="6" height="6" fill="#a5692b"/>
+<rect x="1098" y="652" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1106" y="652" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1114" y="652" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1122" y="652" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1130" y="652" width="6" height="6" fill="#cbcfd9"/>
+<text x="985" y="677.5" font-size="13.33" fill="#4c4f69">home</text>
+<text x="1081" y="677.5" font-size="13.33" fill="#4c4f69">814 GiB</text>
+<text x="985" y="695.5" font-size="13.33" fill="#4c4f69">Used: 46% </text>
+<rect x="1066" y="688" width="6" height="6" fill="#40a02b"/>
+<rect x="1074" y="688" width="6" height="6" fill="#628e2b"/>
+<rect x="1082" y="688" width="6" height="6" fill="#847c2b"/>
+<rect x="1090" y="688" width="6" height="6" fill="#a5692b"/>
+<rect x="1098" y="688" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1106" y="688" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1114" y="688" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1122" y="688" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1130" y="688" width="6" height="6" fill="#cbcfd9"/>
+<text x="985" y="713.5" font-size="13.33" fill="#4c4f69">boot</text>
+<text x="1073" y="713.5" font-size="13.33" fill="#4c4f69">1022 MiB</text>
+<text x="985" y="731.5" font-size="13.33" fill="#4c4f69">Used: 18% </text>
+<rect x="1066" y="724" width="6" height="6" fill="#40a02b"/>
+<rect x="1074" y="724" width="6" height="6" fill="#628e2b"/>
+<rect x="1082" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1090" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1098" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1106" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1114" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1122" y="724" width="6" height="6" fill="#cbcfd9"/>
+<rect x="1130" y="724" width="6" height="6" fill="#cbcfd9"/>
+<path d="M821 849V767A4 4 0 0 1 825 763H837V772M877 772V763H893V772M933 772V763H941V772M981 772V763H989V772M1029 772V763H1037V772M1125 772V763H1137A4 4 0 0 1 1141 767V849A4 4 0 0 1 1137 853H825A4 4 0 0 1 821 849" fill="none" stroke="#ea76cb" stroke-width="1"/>
+<text x="841" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">³</text>
+<text x="849" y="767.5" font-size="13.33" fill="#4c4f69" font-weight="bold">net</text>
+<text x="897" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">s</text>
+<text x="905" y="767.5" font-size="13.33" fill="#4c4f69" font-weight="bold">ync</text>
+<text x="945" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">a</text>
+<text x="953" y="767.5" font-size="13.33" fill="#4c4f69" font-weight="bold">uto</text>
+<text x="993" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">z</text>
+<text x="1001" y="767.5" font-size="13.33" fill="#4c4f69" font-weight="bold">ero</text>
+<text x="1041" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">&lt;b</text>
+<text x="1057" y="767.5" font-size="13.33" fill="#4c4f69" font-weight="bold"> eth0 </text>
+<text x="1105" y="767.5" font-size="13.33" fill="#df8e1d" font-weight="bold">n&gt;</text>
+<path d="M826 804h2v2h-2zM826 800h2v2h-2zM826 796h2v2h-2zM826 792h2v2h-2zM830 804h2v2h-2zM830 800h2v2h-2zM830 796h2v2h-2zM834 804h2v2h-2zM838 804h2v2h-2zM850 804h2v2h-2zM866 804h2v2h-2zM870 804h2v2h-2zM874 804h2v2h-2zM878 804h2v2h-2zM878 800h2v2h-2zM882 804h2v2h-2zM882 800h2v2h-2zM882 796h2v2h-2zM882 792h2v2h-2zM886 804h2v2h-2zM886 800h2v2h-2zM886 796h2v2h-2zM886 792h2v2h-2zM890 804h2v2h-2zM890 800h2v2h-2zM890 796h2v2h-2zM890 792h2v2h-2zM894 804h2v2h-2zM894 800h2v2h-2zM894 796h2v2h-2zM894 792h2v2h-2zM898 804h2v2h-2zM898 800h2v2h-2zM898 796h2v2h-2zM898 792h2v2h-2zM902 804h2v2h-2zM902 800h2v2h-2zM902 796h2v2h-2zM902 792h2v2h-2zM906 804h2v2h-2zM906 800h2v2h-2zM906 796h2v2h-2zM906 792h2v2h-2zM910 804h2v2h-2zM910 800h2v2h-2zM910 796h2v2h-2zM910 792h2v2h-2zM914 804h2v2h-2zM914 800h2v2h-2zM914 796h2v2h-2zM914 792h2v2h-2zM918 804h2v2h-2zM918 800h2v2h-2zM918 796h2v2h-2zM918 792h2v2h-2z" fill="#ea76cb"/>
+<path d="M886 786h2v2h-2zM890 786h2v2h-2zM890 782h2v2h-2zM894 786h2v2h-2zM906 786h2v2h-2zM906 782h2v2h-2zM910 786h2v2h-2zM914 786h2v2h-2zM918 786h2v2h-2z" fill="#d20f39"/>
+<path d="M826 810h2v2h-2zM830 810h2v2h-2zM834 810h2v2h-2zM838 810h2v2h-2zM874 810h2v2h-2zM878 810h2v2h-2zM882 810h2v2h-2zM886 810h2v2h-2zM890 810h2v2h-2zM894 810h2v2h-2zM898 810h2v2h-2zM902 810h2v2h-2zM906 810h2v2h-2zM910 810h2v2h-2zM914 810h2v2h-2zM918 810h2v2h-2z" fill="#d84e2b"/>
+<text x="825" y="785.5" font-size="13.33" fill="#a20c2c">20M</text>
+<text x="825" y="839.5" font-size="13.33" fill="#a20c2c">20M</text>
+<path d="M925 831V785A4 4 0 0 1 929 781H933V790M1005 790V781H1129A4 4 0 0 1 1133 785V831A4 4 0 0 1 1129 835H989V826M933 826V835H929A4 4 0 0 1 925 831" fill="none" stroke="#9ca0b0" stroke-width="1"/>
+<text x="937" y="785.5" font-size="13.33" fill="#4c4f69" font-weight="bold">download</text>
+<text x="937" y="839.5" font-size="13.33" fill="#4c4f69" font-weight="bold">upload</text>
+<text x="929" y="803.5" font-size="13.33" fill="#4c4f69">▼ 12.5 MiB/s</text>
+<text x="1041" y="803.5" font-size="13.33" fill="#4c4f69">(105 Mibps)</text>
+<text x="929" y="821.5" font-size="13.33" fill="#4c4f69">▲ 302 KiB/s</text>
+<text x="1033" y="821.5" font-size="13.33" fill="#4c4f69">(2.36 Mibps)</text>
+<path d="M1149 849V623A4 4 0 0 1 1153 619H1165V628M1213 628V619H1221V628M1277 628V619H1333V628M1397 628V619H1405V628M1445 628V619H1453V628M1541 628V619H1553A4 4 0 0 1 1557 623V849A4 4 0 0 1 1553 853H1541V844M1493 844V853H1445V844M1405 844V853H1397V844M1317 844V853H1309V844M1253 844V853H1245V844M1157 844V853H1153A4 4 0 0 1 1149 849" fill="none" stroke="#df8e1d" stroke-width="1"/>
+<text x="1169" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">⁴</text>
+<text x="1177" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">proc</text>
+<text x="1225" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">f</text>
+<text x="1233" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">ilter</text>
+<text x="1337" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">r</text>
+<text x="1345" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">everse</text>
+<text x="1409" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">tr</text>
+<text x="1425" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">e</text>
+<text x="1433" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold">e</text>
+<text x="1457" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">&lt;</text>
+<text x="1465" y="623.5" font-size="13.33" fill="#4c4f69" font-weight="bold"> memory </text>
+<text x="1529" y="623.5" font-size="13.33" fill="#df8e1d" font-weight="bold">&gt;</text>
+<text x="1161" y="857.5" font-size="13.33" fill="#df8e1d" font-weight="bold">↑</text>
+<text x="1169" y="857.5" font-size="13.33" fill="#4c4f69" font-weight="bold"> select </text>
+<text x="1233" y="857.5" font-size="13.33" fill="#df8e1d" font-weight="bold">↓</text>
+<text x="1257" y="857.5" font-size="13.33" fill="#acb0be">info </text>
+<text x="1297" y="857.5" font-size="13.33" fill="#df8e1d" font-weight="bold">↵</text>
+<text x="1321" y="857.5" font-size="13.33" fill="#df8e1d" font-weight="bold">t</text>
+<text x="1329" y="857.5" font-size="13.33" fill="#acb0be">erminate</text>
+<text x="1409" y="857.5" font-size="13.33" fill="#df8e1d" font-weight="bold">k</text>
+<text x="1417" y="857.5" font-size="13.33" fill="#acb0be">ill</text>
+<text x="1497" y="857.5" font-size="13.33" fill="#4c4f69" font-weight="bold">0/312</text>
+<text x="1177" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Pid:</text>
+<text x="1217" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Program:</text>
+<text x="1297" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Command:</text>
+<text x="1417" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">User:</text>
+<text x="1473" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">MemB</text>
+<text x="1521" y="641.5" font-size="13.33" fill="#4c4f69" font-weight="bold">Cpu%</text>
+<text x="1177" y="659.5" font-size="13.33" fill="#4c4f69">2841</text>
+<text x="1217" y="659.5" font-size="13.33" fill="#1f8f94">firefox</text>
+<text x="1297" y="659.5" font-size="13.33" fill="#4c4f69">/usr/lib/firef</text>
+<text x="1417" y="659.5" font-size="13.33" fill="#4c4f69">user</text>
+<text x="1473" y="659.5" font-size="13.33" fill="#2e8a8c">1.9G</text>
+<text x="1529" y="659.5" font-size="13.33" fill="#1f8f94">2.1</text>
+<text x="1177" y="677.5" font-size="13.33" fill="#555871">3107</text>
+<text x="1217" y="677.5" font-size="13.33" fill="#23949c">Isolated</text>
+<text x="1297" y="677.5" font-size="13.33" fill="#555871">/usr/lib/firef</text>
+<text x="1417" y="677.5" font-size="13.33" fill="#555871">user</text>
+<text x="1473" y="677.5" font-size="13.33" fill="#20949b">812M</text>
+<text x="1529" y="677.5" font-size="13.33" fill="#23949c">0.8</text>
+<text x="1177" y="695.5" font-size="13.33" fill="#5d6178">1532</text>
+<text x="1217" y="695.5" font-size="13.33" fill="#30979f">Xorg</text>
+<text x="1297" y="695.5" font-size="13.33" fill="#5d6178">/usr/lib/Xorg </text>
+<text x="1417" y="695.5" font-size="13.33" fill="#5d6178">root</text>
+<text x="1473" y="695.5" font-size="13.33" fill="#30979f">402M</text>
+<text x="1529" y="695.5" font-size="13.33" fill="#30979f">1.4</text>
+<text x="1177" y="713.5" font-size="13.33" fill="#666980">4410</text>
+<text x="1217" y="713.5" font-size="13.33" fill="#3f9aa3">nvim</text>
+<text x="1297" y="713.5" font-size="13.33" fill="#666980">nvim src/main.</text>
+<text x="1417" y="713.5" font-size="13.33" fill="#666980">user</text>
+<text x="1473" y="713.5" font-size="13.33" fill="#3f9aa3">214M</text>
+<text x="1529" y="713.5" font-size="13.33" fill="#3f9aa3">0.3</text>
+<text x="1177" y="731.5" font-size="13.33" fill="#6f7288">1987</text>
+<text x="1217" y="731.5" font-size="13.33" fill="#4d9da6">thunar</text>
+<text x="1297" y="731.5" font-size="13.33" fill="#6f7288">thunar --daemo</text>
+<text x="1417" y="731.5" font-size="13.33" fill="#6f7288">user</text>
+<text x="1473" y="731.5" font-size="13.33" fill="#4c9da6">168M</text>
+<text x="1529" y="731.5" font-size="13.33" fill="#4d9da6">0.0</text>
+<text x="1177" y="749.5" font-size="13.33" fill="#787b90">1764</text>
+<text x="1217" y="749.5" font-size="13.33" fill="#599fa9">picom</text>
+<text x="1297" y="749.5" font-size="13.33" fill="#787b90">picom -b</text>
+<text x="1417" y="749.5" font-size="13.33" fill="#787b90">user</text>
+<text x="1473" y="749.5" font-size="13.33" fill="#5aa0aa">142M</text>
+<text x="1529" y="749.5" font-size="13.33" fill="#599fa9">0.9</text>
+<text x="1177" y="767.5" font-size="13.33" fill="#808497">4388</text>
+<text x="1217" y="767.5" font-size="13.33" fill="#68a2ad">kitty</text>
+<text x="1297" y="767.5" font-size="13.33" fill="#808497">kitty</text>
+<text x="1417" y="767.5" font-size="13.33" fill="#808497">user</text>
+<text x="1473" y="767.5" font-size="13.33" fill="#68a2ad">131M</text>
+<text x="1529" y="767.5" font-size="13.33" fill="#68a2ad">0.4</text>
+<text x="1177" y="785.5" font-size="13.33" fill="#898d9f">1802</text>
+<text x="1217" y="785.5" font-size="13.33" fill="#76a5b0">polybar</text>
+<text x="1297" y="785.5" font-size="13.33" fill="#898d9f">polybar main</text>
+<text x="1417" y="785.5" font-size="13.33" fill="#898d9f">user</text>
+<text x="1481" y="785.5" font-size="13.33" fill="#75a5b0">96M</text>
+<text x="1529" y="785.5" font-size="13.33" fill="#76a5b0">0.2</text>
+<text x="1177" y="803.5" font-size="13.33" fill="#9296a7">1641</text>
+<text x="1217" y="803.5" font-size="13.33" fill="#83a8b4">pipewire</text>
+<text x="1297" y="803.5" font-size="13.33" fill="#9296a7">/usr/bin/pipew</text>
+<text x="1417" y="803.5" font-size="13.33" fill="#9296a7">user</text>
+<text x="1481" y="803.5" font-size="13.33" fill="#83a8b4">71M</text>
+<text x="1529" y="803.5" font-size="13.33" fill="#83a8b4">0.5</text>
+<text x="1177" y="821.5" font-size="13.33" fill="#9b9eaf">4502</text>
+<text x="1217" y="821.5" font-size="13.33" fill="#8faab7">btop</text>
+<text x="1297" y="821.5" font-size="13.33" fill="#9b9eaf">btop</text>
+<text x="1417" y="821.5" font-size="13.33" fill="#9b9eaf">user</text>
+<text x="1481" y="821.5" font-size="13.33" fill="#91abb7">38M</text>
+<text x="1529" y="821.5" font-size="13.33" fill="#8faab7">1.1</text>
+<text x="1177" y="839.5" font-size="13.33" fill="#a3a7b6">1712</text>
+<text x="1217" y="839.5" font-size="13.33" fill="#9eadbb">mpd</text>
+<text x="1297" y="839.5" font-size="13.33" fill="#a3a7b6">mpd --no-daemo</text>
+<text x="1417" y="839.5" font-size="13.33" fill="#a3a7b6">user</text>
+<text x="1481" y="839.5" font-size="13.33" fill="#9eadbb">34M</text>
+<text x="1529" y="839.5" font-size="13.33" fill="#9eadbb">0.1</text>
+<!-- launcher -->
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<clipPath id="outside"><path clip-rule="evenodd" d="M464 203H1136V697H464Z M512 239H1088A12 12 0 0 1 1100 251V649A12 12 0 0 1 1088 661H512A12 12 0 0 1 500 649V251A12 12 0 0 1 512 239Z"/></clipPath>
+<g clip-path="url(#outside)"><rect x="494" y="233" width="612" height="434" rx="12" fill="black" filter="url(#shadow)" fill-opacity="0.75"/></g>
+<rect x="500" y="239" width="600" height="422" rx="12" fill="#eff1f5" fill-opacity="0.9"/>
+<rect x="500.5" y="239.5" width="599" height="421" rx="11.5" fill="none" stroke="#4c4f69" stroke-width="1" stroke-opacity="0.35"/>
+<rect x="520" y="259" width="560" height="38" rx="10" fill="#e3e4e8" fill-opacity="0.85"/>
+<text x="530" y="283.13" font-size="14.67" fill="#5c5f77" fill-opacity="0.6">Search</text>
+<rect x="520" y="307" width="560" height="54" rx="10" fill="#cbcfd9" fill-opacity="0.6"/>
+<path d="M531 322L542 322L545 325L561 325L561 345L531 345Z" fill="#174db8"/>
+<rect x="531" y="328" width="30" height="17" rx="1.5" fill="#1e66f5"/>
+<rect x="531" y="328" width="30" height="1.5" fill="#6294f8"/>
+<text x="572" y="331" font-size="14.67" fill="#4c4f69">Files</text>
+<text x="572" y="348" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">File Manager</text>
+<rect x="530" y="374" width="32" height="32" rx="7.04" fill="#ff7139"/>
+<text x="546" y="396.4" font-size="17.6" fill="#ffffff" font-weight="bold" text-anchor="middle">F</text>
+<text x="572" y="387" font-size="14.67" fill="#4c4f69">Firefox</text>
+<text x="572" y="404" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">Web Browser</text>
+<rect x="530" y="430" width="32" height="32" rx="7.04" fill="#8a7d6b"/>
+<text x="546" y="452.4" font-size="17.6" fill="#ffffff" font-weight="bold" text-anchor="middle">G</text>
+<text x="572" y="443" font-size="14.67" fill="#4c4f69">GIMP</text>
+<text x="572" y="460" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">Image Editor</text>
+<rect x="530" y="486" width="32" height="32" rx="7.04" fill="#4a4a4a"/>
+<text x="546" y="508.4" font-size="17.6" fill="#ffffff" font-weight="bold" text-anchor="middle">K</text>
+<text x="572" y="499" font-size="14.67" fill="#4c4f69">Kitty</text>
+<text x="572" y="516" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">Terminal Emulator</text>
+<rect x="530" y="542" width="32" height="32" rx="7.04" fill="#7c3aed"/>
+<text x="546" y="564.4" font-size="17.6" fill="#ffffff" font-weight="bold" text-anchor="middle">O</text>
+<text x="572" y="555" font-size="14.67" fill="#4c4f69">Obsidian</text>
+<text x="572" y="572" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">Note Taking</text>
+<rect x="530" y="598" width="32" height="32" rx="7.04" fill="#3b82f6"/>
+<text x="546" y="620.4" font-size="17.6" fill="#ffffff" font-weight="bold" text-anchor="middle">Z</text>
+<text x="572" y="611" font-size="14.67" fill="#4c4f69">Zed</text>
+<text x="572" y="628" font-size="12.23" fill="#4c4f69" fill-opacity="0.5">Text Editor</text>
+</svg>

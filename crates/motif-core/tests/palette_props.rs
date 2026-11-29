@@ -1,8 +1,8 @@
 //! Property tests: any theme a source can produce maps onto a valid palette.
 
 use motif_core::{
-    Background, Color, Foreground, Mode, NamedColor, Options, Palette, Provenance, Selection,
-    Semantic, SourceKind, Theme,
+    Assets, Background, Color, Foreground, Mode, NamedColor, Options, Palette, Provenance,
+    Selection, Semantic, SourceKind, Theme,
 };
 use proptest::prelude::*;
 
@@ -62,6 +62,7 @@ prop_compose! {
                 commit: None,
                 path: None,
             },
+            assets: Assets::default(),
         }
     }
 }

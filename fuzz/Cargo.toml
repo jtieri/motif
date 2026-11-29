@@ -35,3 +35,10 @@ path = "fuzz_targets/omarchy_alacritty.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "neovim_lua"
+path = "fuzz_targets/neovim_lua.rs"
+test = false
+doc = false
+bench = false

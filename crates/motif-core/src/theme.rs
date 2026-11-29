@@ -39,6 +39,31 @@ pub struct Theme {
     pub extras: Vec<NamedColor>,
     /// Where the theme came from.
     pub provenance: Provenance,
+    /// What the theme names for other programs, read as data.
+    pub assets: Assets,
+}
+
+/// What a theme names besides its colors.
+///
+/// The palette mapping ignores these; they are kept for pairing a theme with
+/// its ports.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Assets {
+    /// The Neovim plugin and colorscheme the theme uses.
+    pub neovim: Option<NeovimSpec>,
+    /// The icon theme the theme uses, such as `Yaru-blue`.
+    pub icon_theme: Option<String>,
+}
+
+/// A Neovim colorscheme and the plugin that provides it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NeovimSpec {
+    /// The plugin's repository as `owner/repo`, such as
+    /// `folke/tokyonight.nvim`, or as an `https://` URL for a plugin hosted
+    /// elsewhere than GitHub.
+    pub plugin: Option<String>,
+    /// The name given to `:colorscheme`, such as `tokyonight-night`.
+    pub colorscheme: Option<String>,
 }
 
 /// Whether a theme has a dark or a light background.

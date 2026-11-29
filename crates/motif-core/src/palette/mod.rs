@@ -143,6 +143,10 @@ pub struct Meta {
     pub source_color: Color,
     /// The themes paired with the palette for what matugen does not render.
     pub scheme_names: SchemeNames,
+    /// The wallpaper set when the palette is applied, relative to the
+    /// wallpaper folder, such as `tokyo-night/1-city.jpg`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wallpaper: Option<String>,
     /// The accents the accent picker offers.
     pub accents: Accents,
     /// Where the palette's theme came from.
@@ -226,6 +230,17 @@ impl ColorMap {
     }
 }
 
+impl FromIterator<(String, Color)> for ColorMap {
+    /// Collects colors in order. A key that repeats keeps its first color.
+    fn from_iter<I: IntoIterator<Item = (String, Color)>>(iter: I) -> Self {
+        let mut map = Self::default();
+        for (key, color) in iter {
+            map.insert_new(&key, color);
+        }
+        map
+    }
+}
+
 impl Serialize for ColorMap {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(self.0.len()))?;
@@ -293,6 +308,7 @@ impl Palette {
                 }
                 .to_owned(),
             },
+            wallpaper: None,
             accents: Accents {
                 gtk_theme: gtk_theme.to_owned(),
                 papirus_folder_color: "{accent_hex}".to_owned(),

@@ -4,8 +4,9 @@ use std::path::Path;
 
 use super::{Resolved, SkipReason, read_alacritty, read_colors};
 use crate::file::{self, ReadError};
+use crate::neovim;
 use crate::source::{LoadError, Loaded, Source, Warning, folder_name};
-use crate::theme::{Provenance, SourceKind};
+use crate::theme::{Assets, Provenance, SourceKind};
 
 /// Reads an Omarchy theme folder through its `colors.toml`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -59,7 +60,7 @@ fn load(
     kind: SourceKind,
 ) -> Result<Loaded, LoadError> {
     let name = display_name(&folder_name(dir)?);
-    let theme = resolved
+    let mut theme = resolved
         .to_theme(name, Provenance::local(kind, dir))
         .map_err(|source| LoadError::Omarchy {
             path: path.to_owned(),
@@ -68,7 +69,7 @@ fn load(
     // Lines of a generated `colors.toml` mean nothing to the reader, so
     // warnings about one carry no line number.
     let generated = kind == SourceKind::OmarchyAlacritty;
-    let warnings = resolved
+    let mut warnings: Vec<Warning> = resolved
         .skipped()
         .iter()
         .map(|skipped| Warning {
@@ -88,7 +89,86 @@ fn load(
             },
         })
         .collect();
+    theme.assets = read_assets(dir, &mut warnings);
     Ok(Loaded { theme, warnings })
+}
+
+/// The largest `icons.theme` read, in bytes.
+const MAX_ICONS_SIZE: u64 = 1024;
+
+/// Reads the theme's `neovim.lua` and `icons.theme` as data. A file that
+/// cannot be read leaves its asset out with a warning, since neither is
+/// needed for the palette.
+fn read_assets(dir: &Path, warnings: &mut Vec<Warning>) -> Assets {
+    let mut assets = Assets::default();
+    let warn = |warnings: &mut Vec<Warning>, path: &Path, message: String| {
+        warnings.push(Warning {
+            path: path.to_owned(),
+            line: None,
+            message,
+        });
+    };
+
+    let path = dir.join("neovim.lua");
+    match read_optional(&path, neovim::MAX_SIZE) {
+        Ok(Some(bytes)) => match std::str::from_utf8(&bytes) {
+            Ok(source) => {
+                let extracted = neovim::extract(source);
+                assets.neovim = extracted.spec;
+                for message in extracted.warnings {
+                    warn(warnings, &path, message);
+                }
+            }
+            Err(_) => warn(warnings, &path, "is not UTF-8".to_owned()),
+        },
+        Ok(None) => {}
+        Err(err) => warn(warnings, &path, skipped_because(&err)),
+    }
+
+    let path = dir.join("icons.theme");
+    match read_optional(&path, MAX_ICONS_SIZE) {
+        Ok(Some(bytes)) => match icon_theme(&bytes) {
+            Some(name) => assets.icon_theme = Some(name.to_owned()),
+            None => warn(
+                warnings,
+                &path,
+                "does not name an icon theme in letters, digits, spaces, '.', '_', '+' and '-'"
+                    .to_owned(),
+            ),
+        },
+        Ok(None) => {}
+        Err(err) => warn(warnings, &path, skipped_because(&err)),
+    }
+    assets
+}
+
+/// Reads a file that may be absent.
+fn read_optional(path: &Path, limit: u64) -> Result<Option<Vec<u8>>, ReadError> {
+    if !file::is_regular_file(path)? {
+        return Ok(None);
+    }
+    file::read_capped(path, limit).map(Some)
+}
+
+/// Says why an asset file was not read, without repeating its path.
+fn skipped_because(err: &ReadError) -> String {
+    let reason = match err {
+        ReadError::Symlink { .. } => "is a symbolic link".to_owned(),
+        ReadError::NotAFile { .. } => "is not a regular file".to_owned(),
+        ReadError::TooLarge { limit, .. } => format!("is larger than {limit} bytes"),
+        ReadError::Io { source, .. } => format!("cannot be read: {source}"),
+    };
+    format!("{reason}; it is ignored")
+}
+
+/// Returns the icon theme an `icons.theme` names: its first non-empty line.
+fn icon_theme(bytes: &[u8]) -> Option<&str> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let name = text.lines().map(str::trim).find(|l| !l.is_empty())?;
+    let plain = name
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b' ' | b'.' | b'_' | b'+' | b'-'));
+    (name.len() <= 64 && plain).then_some(name)
 }
 
 /// Returns the name Omarchy shows for a theme folder or repository name.
@@ -366,6 +446,45 @@ mod tests {
             err.to_string()
                 .ends_with("has no theme file motif can read")
         );
+    }
+
+    #[test]
+    fn reads_assets_as_data() {
+        let (_tmp, dir) = scratch("assets");
+        fs::write(dir.join("colors.toml"), MINIMAL).unwrap();
+        fs::write(
+            dir.join("neovim.lua"),
+            "return { { \"folke/tokyonight.nvim\" }, \
+             { \"LazyVim/LazyVim\", opts = { colorscheme = \"tokyonight-night\" } } }",
+        )
+        .unwrap();
+        fs::write(dir.join("icons.theme"), "Yaru-blue").unwrap();
+        let loaded = crate::source::load(&dir).unwrap();
+        let assets = &loaded.theme.assets;
+        assert_eq!(assets.icon_theme.as_deref(), Some("Yaru-blue"));
+        let neovim = assets.neovim.as_ref().unwrap();
+        assert_eq!(neovim.plugin.as_deref(), Some("folke/tokyonight.nvim"));
+        assert_eq!(neovim.colorscheme.as_deref(), Some("tokyonight-night"));
+    }
+
+    #[test]
+    fn ignores_unreadable_assets_with_a_warning() {
+        let (_tmp, dir) = scratch("bad-assets");
+        fs::write(dir.join("colors.toml"), MINIMAL).unwrap();
+        fs::write(dir.join("elsewhere.lua"), "return { \"a/b\" }").unwrap();
+        std::os::unix::fs::symlink("elsewhere.lua", dir.join("neovim.lua")).unwrap();
+        fs::write(dir.join("icons.theme"), "$(rm -rf ~)\n").unwrap();
+        let loaded = crate::source::load(&dir).unwrap();
+        assert_eq!(loaded.theme.assets, Assets::default());
+        let messages: Vec<String> = loaded
+            .warnings
+            .iter()
+            .filter(|w| w.line.is_none())
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(messages.len(), 2, "{messages:?}");
+        assert!(messages[0].ends_with("neovim.lua: is a symbolic link; it is ignored"));
+        assert!(messages[1].contains("icons.theme: does not name an icon theme"));
     }
 
     #[test]

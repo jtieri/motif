@@ -1,6 +1,10 @@
 //! The motif command.
 
+mod catalog;
 mod import;
+mod locate;
+mod preview;
+mod wallpapers;
 
 use std::error::Error;
 use std::fmt;
@@ -20,18 +24,24 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Command {
     Import(import::Args),
+    Catalog(catalog::Args),
+    Wallpapers(wallpapers::Args),
+    Preview(preview::Args),
 }
 
 fn main() -> ExitCode {
     // Usage errors, --help and --version exit here, with status 2 or 0.
     let cli = Cli::parse();
-    let result = match cli.command {
-        Command::Import(args) => import::run(&args),
+    let result: Result<(), Box<dyn Error>> = match cli.command {
+        Command::Import(args) => import::run(&args).map_err(Into::into),
+        Command::Catalog(args) => catalog::run(&args).map_err(Into::into),
+        Command::Wallpapers(args) => wallpapers::run(&args).map_err(Into::into),
+        Command::Preview(args) => preview::run(&args).map_err(Into::into),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            error(&err);
+            error(err.as_ref());
             ExitCode::FAILURE
         }
     }

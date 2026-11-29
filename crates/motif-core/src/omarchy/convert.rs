@@ -6,7 +6,9 @@ use std::fmt;
 use super::resolve::{ANSI, LEGACY_PALETTE};
 use super::{ParseValueError, Resolved, parse_color};
 use crate::Color;
-use crate::theme::{Background, Foreground, Mode, NamedColor, Provenance, Selection, Theme};
+use crate::theme::{
+    Assets, Background, Foreground, Mode, NamedColor, Provenance, Selection, Theme,
+};
 
 /// Omarchy's hue names in the order its own themes list them. `orange`,
 /// `purple` and `brown` count as the theme's hues only when its file sets
@@ -157,6 +159,7 @@ impl Resolved {
             hues: self.hues()?,
             extras: self.extras(),
             provenance,
+            assets: Assets::default(),
         })
     }
 

@@ -40,7 +40,10 @@ The model's names follow Omarchy's: the background tiers are `base`, `dark`,
 | `accents.papirus_folder_color` | `{accent_hex}` | No Papirus preset matches an arbitrary color. |
 | `source` | `kind`, `url` and `commit` of the theme | Records where a palette came from. `kind` is the format (`omarchy-colors`); `url` and `commit` are left out for a local folder. The folder's path is not recorded: palettes are synced to every machine, where a path from one of them means nothing. |
 
-`meta.wallpaper` is not written yet.
+`meta.wallpaper` is written only when wallpapers are imported with
+`--wallpapers`: it is `<slug>/<file>`, the image chosen with `--wallpaper` or
+else the first copied, which theme-apply resolves against
+`~/Pictures/wallpapers/`.
 
 ## `ansi`
 

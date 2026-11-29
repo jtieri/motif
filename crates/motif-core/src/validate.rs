@@ -135,6 +135,7 @@ impl fmt::Display for ContrastWarning {
 /// - a `meta` object with a non-empty `name`, a valid [`Slug`], a `mode` of
 ///   `dark` or `light`, a `source_color` and a `scheme_names` object naming
 ///   every theme the switcher applies;
+/// - if `meta.wallpaper` is present, a non-empty string;
 /// - if `meta.accents` is present, an `available` list whose every name is a
 ///   key of `colors` or `palette`;
 /// - an `ansi` object with `color0` to `color15` and `cursor`;
@@ -303,6 +304,11 @@ impl Checker {
             for name in SCHEME_NAMES {
                 self.member_str(names, name, &format!("meta.scheme_names.{name}"));
             }
+        }
+        if meta.contains_key("wallpaper")
+            && self.member_str(meta, "wallpaper", "meta.wallpaper") == Some("")
+        {
+            self.problem("meta.wallpaper", "is empty");
         }
 
         let Some(accents) = meta.get("accents") else {
