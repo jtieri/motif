@@ -9,7 +9,7 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 motif-core.workspace = true
 resvg = { version = "0.50.0", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
 thiserror = "2.0.17"

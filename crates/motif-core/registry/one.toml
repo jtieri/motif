@@ -1,0 +1,42 @@
+# One Dark and One Light, from the Atom editor.
+#
+# onedarkpro.nvim names its One Dark and One Light colorschemes plainly. Its
+# One Dark is the Visual Studio Code theme One Dark Pro, so that name is
+# matched too.
+
+family = "One"
+
+[ports.nvim]
+repo = "olimorris/onedarkpro.nvim"
+commit = "24c806cb85c1f84d9faaff457cf7aa87c685a070"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "zed-industries/zed"
+commit = "2593960ff06b1f3e6ad5338b607400621e523d49"
+file = "assets/themes/one/one.json"
+install = "builtin"
+
+[[variants]]
+name = "One Dark"
+mode = "dark"
+match.names = ["One Dark", "OneDark", "One Dark Pro"]
+match.schemes = ["onedark", "one-dark"]
+nvim = "onedark"
+zed = "One Dark"
+
+[variants.jetbrains]
+name = "One Dark"
+repo = "one-dark/jetbrains-one-dark-theme"
+commit = "1bd06dbd827bd78c97b9662c19e5c1fd64469ec9"
+file = "src/main/resources/one_dark.xml"
+expect = ['<scheme name="{name}"']
+install = { jetbrains = "com.markskelton.one-dark-theme" }
+
+[[variants]]
+name = "One Light"
+mode = "light"
+match.names = ["One Light", "OneLight"]
+match.schemes = ["one-light"]
+nvim = "onelight"
+zed = "One Light"

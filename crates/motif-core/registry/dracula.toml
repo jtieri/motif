@@ -1,0 +1,47 @@
+# Dracula: https://draculatheme.com
+#
+# Dracula's light theme, Alucard, has no Neovim port and is left out, as is
+# Flat Dracula and other themes made after it.
+
+family = "Dracula"
+
+[[variants]]
+name = "Dracula"
+mode = "dark"
+match.names = ["Dracula"]
+match.schemes = ["dracula"]
+
+[variants.nvim]
+name = "dracula"
+repo = "Mofiqul/dracula.nvim"
+commit = "ae752c13e95fb7c5f58da4b5123cb804ea7568ee"
+file = "colors/dracula.lua"
+
+[variants.zed]
+name = "Dracula"
+repo = "dracula/zed"
+commit = "c419d710e77f22ec4e4e8481324b93ef0916d368"
+file = "themes/dracula.json"
+install = { zed = "dracula" }
+
+[variants.gtk]
+name = "Dracula"
+repo = "dracula/gtk"
+commit = "71640b9456110f3bac2130d0b387a3154a9fb4d2"
+file = "index.theme"
+expect = ["Name={name}"]
+install = { aur = "dracula-gtk-theme" }
+
+[variants.obsidian]
+name = "Dracula Official"
+repo = "dracula/obsidian"
+commit = "778162814d4c4abe18d951008907ac1fc8b7d89f"
+file = "theme.css"
+
+[variants.jetbrains]
+name = "Dracula"
+repo = "dracula/jetbrains"
+commit = "8498ba7de549244b4307b30abc8ae0c26d270c38"
+file = "src/main/resources/themes/Dracula.xml"
+expect = ['<scheme name="{name}"']
+install = { jetbrains = "com.vermouthx.idea" }

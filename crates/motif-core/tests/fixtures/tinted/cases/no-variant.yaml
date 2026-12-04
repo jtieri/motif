@@ -1,0 +1,9 @@
+# A light scheme without a variant or a system, in flow style with mixed
+# quoting and letter case. Its mode comes from its colors.
+name: Paper Flow
+palette: {
+  base00: FAFAF8, base01: 'f0efe9', base02: "#E2E0D6", base03: "#a8a596",
+  base04: 6f6c60, base05: '#3b3a33', base06: 2a2925, base07: '#1a1917',
+  base08: b23a3a, base09: c06a1f, base0a: a68a00, base0b: '4d8a2b',
+  base0c: 2f8a8a, base0d: '#2f62b8', base0e: 8a4fb0, base0f: 8a5a3a
+}

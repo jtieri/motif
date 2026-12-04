@@ -56,10 +56,11 @@ impl Home {
             dir.join("colors.toml"),
         )
         .expect("colors.toml");
-        fs::write(backgrounds.join("1-city.png"), png(1920, 1080)).expect("png");
-        fs::write(backgrounds.join("2-rain.png"), png(2560, 1440)).expect("png");
+        fs::write(backgrounds.join("1-city.png"), image("city.png")).expect("png");
+        fs::write(backgrounds.join("2-rain.png"), image("rain.png")).expect("png");
         fs::write(backgrounds.join("3-bomb.png"), png(90_000, 90_000)).expect("png");
         fs::write(backgrounds.join("4-anim.webp"), b"RIFF....WEBP").expect("webp");
+        fs::write(backgrounds.join("5-leaf.webp"), image("leaf.webp")).expect("webp");
         dir
     }
 
@@ -86,6 +87,16 @@ fn stdout(output: &Output) -> String {
 
 fn stderr(output: &Output) -> String {
     String::from_utf8(output.stderr.clone()).expect("UTF-8 stderr")
+}
+
+/// Returns one of the small images in motif-core's fixtures.
+fn image(name: &str) -> Vec<u8> {
+    fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../motif-core/tests/fixtures/wallpapers")
+            .join(name),
+    )
+    .expect("fixture image")
 }
 
 /// Returns a PNG header claiming the given size, with a valid checksum.
@@ -116,14 +127,18 @@ fn copies_all_wallpapers_and_sets_the_first() {
     let folder = home.wallpapers().join("paper");
     let err = stderr(&output);
     assert!(err.contains(&format!(
-        "motif: copied 2 wallpapers into {}\n",
+        "motif: copied 3 wallpapers into {}\n",
         folder.display()
     )));
     assert!(err.contains("motif: warning: not copying 3-bomb.png: claims 90000x90000 pixels"));
-    assert!(err.contains("motif: warning: not copying 4-anim.webp: webp images are not listed"));
+    assert!(err.contains("motif: warning: not copying 4-anim.webp: is not a valid webp image"));
     assert_eq!(
         fs::read(folder.join("2-rain.png")).expect("copied"),
-        png(2560, 1440)
+        image("rain.png")
+    );
+    assert_eq!(
+        fs::read(folder.join("5-leaf.webp")).expect("copied"),
+        image("leaf.webp")
     );
     assert!(!folder.join("3-bomb.png").exists());
 
@@ -180,7 +195,7 @@ fn refuses_wallpapers_it_cannot_copy() {
         ),
         (
             "missing.jpg",
-            "the theme has no wallpaper \"missing.jpg\"; it has 1-city.png, 2-rain.png",
+            "the theme has no wallpaper \"missing.jpg\"; it has 1-city.png, 2-rain.png, 5-leaf.webp",
         ),
     ] {
         let output = home.motif(&[&"import", &"--wallpapers", &choice, &theme]);
@@ -201,6 +216,26 @@ fn refuses_wallpapers_it_cannot_copy() {
     // --wallpaper needs --wallpapers.
     let output = home.motif(&[&"import", &"--wallpaper", &"1-city.png", &theme]);
     assert_eq!(output.status.code(), Some(2));
+    assert!(!home.wallpapers().exists());
+    assert_eq!(fs::read_dir(home.palettes()).expect("folder").count(), 0);
+}
+
+#[test]
+fn copies_nothing_when_a_wallpaper_does_not_decode() {
+    let home = Home::new();
+    let theme = home.theme();
+    // A valid header with no image behind it passes the listing's checks.
+    fs::write(theme.join("backgrounds/6-hollow.png"), png(64, 36)).expect("png");
+    let output = home.motif(&[&"wallpapers", &theme]);
+    assert!(stdout(&output).contains("6-hollow.png"));
+
+    let output = home.motif(&[&"import", &"--wallpapers", &"all", &theme]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        stderr(&output).starts_with("motif: 6-hollow.png is a damaged png image: "),
+        "{}",
+        stderr(&output)
+    );
     assert!(!home.wallpapers().exists());
     assert_eq!(fs::read_dir(home.palettes()).expect("folder").count(), 0);
 }
@@ -235,13 +270,13 @@ fn lists_wallpapers() {
     assert!(output.status.success());
     assert_eq!(
         stdout(&output),
-        "1-city.png  1920x1080  33 B\n2-rain.png  2560x1440  33 B\n"
+        "1-city.png   64x36  126 B\n2-rain.png   80x45  159 B\n5-leaf.webp  40x24   86 B\n"
     );
     assert!(stderr(&output).contains("motif: note: 3-bomb.png: claims 90000x90000"));
 
     let output = home.motif(&[&"wallpapers", &"--json", &theme]);
     let doc: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON");
-    assert_eq!(doc["images"][1]["width"], 2560);
+    assert_eq!(doc["images"][1]["width"], 80);
     assert_eq!(doc["rejected"][1]["name"], "4-anim.webp");
 }
 

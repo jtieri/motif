@@ -1,0 +1,48 @@
+# GitHub's own themes, from Primer: https://primer.style
+#
+# github-nvim-theme calls the current GitHub Dark and Light "default"; its
+# plain github_dark and github_light are older versions.
+
+family = "GitHub"
+
+[ports.nvim]
+repo = "projekt0n/github-nvim-theme"
+commit = "c106c9472154d6b2c74b74565616b877ae8ed31d"
+file = "colors/{name}.vim"
+
+[ports.zed]
+repo = "PyaeSoneAungRgn/github-zed-theme"
+commit = "e76635cac62edaa1c66070e46f8a393008f2869a"
+file = "themes/github_theme.json"
+install = { zed = "github-theme" }
+
+[ports.obsidian]
+repo = "krios2146/obsidian-theme-github"
+commit = "0ec83a88de1161ed0311f76b2e962b6a233121da"
+file = "theme.css"
+
+[[variants]]
+name = "GitHub Dark"
+mode = "dark"
+match.names = ["GitHub", "GitHub Dark", "GitHub Dark Default"]
+match.schemes = ["github-dark"]
+nvim = "github_dark_default"
+zed = "GitHub Dark"
+obsidian = "GitHub Theme"
+
+[[variants]]
+name = "GitHub Dark Dimmed"
+mode = "dark"
+match.names = ["GitHub Dark Dimmed"]
+match.schemes = ["github-dark-dimmed"]
+nvim = "github_dark_dimmed"
+zed = "GitHub Dark Dimmed"
+
+[[variants]]
+name = "GitHub Light"
+mode = "light"
+match.names = ["GitHub", "GitHub Light", "GitHub Light Default"]
+match.schemes = ["github"]
+nvim = "github_light_default"
+zed = "GitHub Light"
+obsidian = "GitHub Theme"

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::file::ReadError;
 use crate::omarchy::{MissingColors, OmarchyAlacritty, OmarchyColors, ThemeError};
 use crate::theme::{SourceKind, Theme};
+use crate::tinted::{SchemeError, TintedScheme};
 
 /// A theme format: recognizes a theme folder in that format and reads it.
 pub trait Source: fmt::Debug + Send + Sync {
@@ -30,13 +31,34 @@ pub trait Source: fmt::Debug + Send + Sync {
     /// Returns a [`LoadError`] if the files cannot be read or do not describe
     /// a complete theme.
     fn load(&self, dir: &Path) -> Result<Loaded, LoadError>;
+
+    /// Reports whether `path` names a theme file in this format, judging by
+    /// its name alone. Formats whose themes are folders return `false`.
+    fn detect_file(&self, path: &Path) -> bool {
+        let _ = path;
+        false
+    }
+
+    /// Reads the theme file `path`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`LoadError`] if the file cannot be read or does not
+    /// describe a complete theme, and [`LoadError::UnrecognizedFile`] from
+    /// a format whose themes are folders.
+    fn load_file(&self, path: &Path) -> Result<Loaded, LoadError> {
+        Err(LoadError::UnrecognizedFile {
+            path: path.to_owned(),
+        })
+    }
 }
 
 /// The formats motif reads, in the order they are tried.
 ///
 /// A folder in more than one format is read with the first that matches, so
-/// a format that Omarchy prefers comes before the ones it falls back to.
-pub static SOURCES: &[&dyn Source] = &[&OmarchyColors, &OmarchyAlacritty];
+/// a format that Omarchy prefers comes before the ones it falls back to, and
+/// an Omarchy theme that happens to hold a YAML file is still read as one.
+pub static SOURCES: &[&dyn Source] = &[&OmarchyColors, &OmarchyAlacritty, &TintedScheme];
 
 /// Returns the first source that recognizes `dir`.
 ///
@@ -63,6 +85,42 @@ pub fn load(dir: &Path) -> Result<Loaded, LoadError> {
         Some(source) => source.load(dir),
         None => Err(LoadError::Unrecognized {
             path: dir.to_owned(),
+        }),
+    }
+}
+
+/// Reads the theme at `path`: a theme folder, or a file in a format whose
+/// themes are single files, such as a Base16 scheme.
+///
+/// # Errors
+///
+/// Returns [`LoadError::UnrecognizedFile`] for a file no source recognizes,
+/// a [`ReadError`] for a symbolic link or anything other than a file or
+/// folder, and otherwise any error from detecting or loading.
+pub fn load_path(path: &Path) -> Result<Loaded, LoadError> {
+    let metadata = fs::symlink_metadata(path).map_err(|source| ReadError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    if metadata.is_dir() {
+        return load(path);
+    }
+    if metadata.is_symlink() {
+        return Err(ReadError::Symlink {
+            path: path.to_owned(),
+        }
+        .into());
+    }
+    if !metadata.is_file() {
+        return Err(ReadError::NotAFile {
+            path: path.to_owned(),
+        }
+        .into());
+    }
+    match SOURCES.iter().find(|source| source.detect_file(path)) {
+        Some(source) => source.load_file(path),
+        None => Err(LoadError::UnrecognizedFile {
+            path: path.to_owned(),
         }),
     }
 }
@@ -128,6 +186,29 @@ pub enum LoadError {
         /// The colors it lacks.
         #[source]
         source: MissingColors,
+    },
+    /// No source reads a file of this kind.
+    #[error("{} is not a theme file motif can read", path.display())]
+    UnrecognizedFile {
+        /// The file.
+        path: PathBuf,
+    },
+    /// A Base16 or Base24 scheme cannot be read.
+    #[error("{} is not a valid Base16 or Base24 scheme", path.display())]
+    Scheme {
+        /// The scheme file.
+        path: PathBuf,
+        /// What is wrong with it.
+        #[source]
+        source: SchemeError,
+    },
+    /// A folder holds more than one scheme, so which to read is unclear.
+    #[error("{} holds more than one scheme: {}", path.display(), files.join(", "))]
+    SeveralSchemes {
+        /// The folder.
+        path: PathBuf,
+        /// The scheme files' names, sorted.
+        files: Vec<String>,
     },
     /// The folder has no name to name the theme by, as with `/`.
     #[error("{} has no folder name to name the theme by", path.display())]

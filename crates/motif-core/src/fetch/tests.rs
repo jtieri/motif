@@ -156,8 +156,9 @@ fn adversarial(root: &Root) {
              {{ \"LazyVim/LazyVim\", opts = {{ colorscheme = \"tokyonight-night\" }} }},\n}}\n"
         ),
     );
-    root.write("backgrounds/1-ok.png", wallpaper::tests::png(1920, 1080));
-    root.write("backgrounds/2-ok.jpg", wallpaper::tests::jpeg(1280, 720));
+    root.write("backgrounds/1-ok.png", wallpaper::tests::PNG);
+    root.write("backgrounds/2-ok.jpg", wallpaper::tests::JPEG);
+    root.write("backgrounds/3-ok.webp", wallpaper::tests::WEBP_LOSSY);
     root.write(
         "backgrounds/bomb.png",
         wallpaper::tests::png(100_000, 100_000),
@@ -224,7 +225,7 @@ fn fetches_only_plain_files_and_runs_nothing() {
 
     // Every file written is a plain file without the executable bit.
     let summary = check_tree(checkout.dir(), &limits).unwrap();
-    assert_eq!(summary.files, 12);
+    assert_eq!(summary.files, 13);
     let hook = fs::metadata(checkout.dir().join("hooks/post-checkout")).unwrap();
     assert_eq!(
         std::os::unix::fs::PermissionsExt::mode(&hook.permissions()) & 0o777,
@@ -254,10 +255,10 @@ fn fetches_only_plain_files_and_runs_nothing() {
     assert_eq!(neovim.colorscheme.as_deref(), Some("tokyonight-night"));
     assert_eq!(theme.assets.icon_theme.as_deref(), Some("Yaru-blue"));
 
-    // Only the two valid images are offered.
+    // Only the valid images are offered.
     let scan = wallpaper::scan(checkout.dir()).unwrap();
     let offered: Vec<&str> = scan.images.iter().map(|i| i.name.as_str()).collect();
-    assert_eq!(offered, ["1-ok.png", "2-ok.jpg"]);
+    assert_eq!(offered, ["1-ok.png", "2-ok.jpg", "3-ok.webp"]);
     let rejected: Vec<&str> = scan.rejected.iter().map(|r| r.name.as_str()).collect();
     assert_eq!(rejected, ["bomb.png", "clip.mp4", "corrupt.jpg"]);
 
@@ -286,6 +287,7 @@ fn fetches_only_plain_files_and_runs_nothing() {
             PathBuf::from("palettes/evil.json"),
             PathBuf::from("pictures/wallpapers/evil/1-ok.png"),
             PathBuf::from("pictures/wallpapers/evil/2-ok.jpg"),
+            PathBuf::from("pictures/wallpapers/evil/3-ok.webp"),
         ],
         "the cache keeps nothing and nothing else is written"
     );

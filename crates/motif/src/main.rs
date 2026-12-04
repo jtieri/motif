@@ -1,9 +1,11 @@
 //! The motif command.
 
+mod browse;
 mod catalog;
 mod import;
 mod locate;
 mod preview;
+mod registry;
 mod wallpapers;
 
 use std::error::Error;
@@ -27,6 +29,8 @@ enum Command {
     Catalog(catalog::Args),
     Wallpapers(wallpapers::Args),
     Preview(preview::Args),
+    Browse(browse::Args),
+    Registry(registry::Args),
 }
 
 fn main() -> ExitCode {
@@ -37,6 +41,8 @@ fn main() -> ExitCode {
         Command::Catalog(args) => catalog::run(&args).map_err(Into::into),
         Command::Wallpapers(args) => wallpapers::run(&args).map_err(Into::into),
         Command::Preview(args) => preview::run(&args).map_err(Into::into),
+        Command::Browse(args) => browse::run(&args).map_err(Into::into),
+        Command::Registry(args) => registry::run(&args).map_err(Into::into),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -49,14 +55,19 @@ fn main() -> ExitCode {
 
 /// Prints an error and its chain of causes on one line.
 fn error(err: &dyn Error) {
-    let mut line = format!("motif: {err}");
+    diagnostic(&format!("motif: {}", describe(err)));
+}
+
+/// Returns an error and its chain of causes on one line.
+fn describe(err: &dyn Error) -> String {
+    let mut line = err.to_string();
     let mut source = err.source();
     while let Some(cause) = source {
         line.push_str(": ");
         line.push_str(&cause.to_string());
         source = cause.source();
     }
-    diagnostic(&line);
+    line
 }
 
 /// Prints a warning.

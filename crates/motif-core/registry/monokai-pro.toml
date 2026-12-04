@@ -1,0 +1,67 @@
+# Monokai Pro: https://monokai.pro
+#
+# Not the original Monokai, which the scheme monokai and most themes named
+# Monokai follow. Omarchy's built-in "Ristretto" is Monokai Pro's Ristretto
+# filter. Only the default filter has a Zed port.
+
+family = "Monokai Pro"
+
+[ports.nvim]
+repo = "loctvl842/monokai-pro.nvim"
+commit = "a68e38b8e55d69a215d0f02598900a79c356da9d"
+file = "colors/{name}.lua"
+
+[[variants]]
+name = "Monokai Pro"
+mode = "dark"
+match.names = ["Monokai Pro"]
+nvim = "monokai-pro"
+
+[variants.zed]
+name = "Monokai Pro (CE)"
+repo = "monokai-pro/zed"
+commit = "7b4ebf709abe9870a3fc9bafc1e80796e5f0e97c"
+file = "themes/monokai-pro-ce.json"
+install = { zed = "monokai-pro-ce" }
+
+[[variants]]
+name = "Monokai Pro Ristretto"
+mode = "dark"
+match.names = ["Monokai Pro Ristretto", "Ristretto"]
+nvim = "monokai-pro-ristretto"
+
+[variants.obsidian]
+name = "Monokai Ristretto"
+repo = "vinitkumar/monokai-ristretto-obsidian"
+commit = "60d97261c342954ae6177863d362436a3753103c"
+file = "theme.css"
+
+[[variants]]
+name = "Monokai Pro Machine"
+mode = "dark"
+match.names = ["Monokai Pro Machine"]
+nvim = "monokai-pro-machine"
+
+[[variants]]
+name = "Monokai Pro Octagon"
+mode = "dark"
+match.names = ["Monokai Pro Octagon"]
+nvim = "monokai-pro-octagon"
+
+[variants.obsidian]
+name = "Monokai Pro Octagon"
+repo = "tallvincent/monokai-pro-octagon-obsidian"
+commit = "bd7d4bf007b11cb10216c6b85674013b0eafb4ce"
+file = "theme.css"
+
+[[variants]]
+name = "Monokai Pro Spectrum"
+mode = "dark"
+match.names = ["Monokai Pro Spectrum"]
+nvim = "monokai-pro-spectrum"
+
+[[variants]]
+name = "Monokai Pro Light"
+mode = "light"
+match.names = ["Monokai Pro Light", "Monokai Pro"]
+nvim = "monokai-pro-light"

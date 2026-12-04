@@ -1,0 +1,99 @@
+# Gruvbox: https://github.com/morhetz/gruvbox
+#
+# gruvbox.nvim has one colorscheme for every variant: it reads the dark or
+# light mode from Neovim's 'background' and the contrast from its setup.
+# Omarchy's built-in "Gruvbox" is Dark Medium. Gruvbox Material and the
+# "pale" scheme are different themes and are left out.
+
+family = "Gruvbox"
+
+[ports.nvim]
+repo = "ellisonleao/gruvbox.nvim"
+commit = "48262cda6a8a921b159c8ec3e21b48ccd870b7b2"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "zed-industries/zed"
+commit = "2593960ff06b1f3e6ad5338b607400621e523d49"
+file = "assets/themes/gruvbox/gruvbox.json"
+install = "builtin"
+
+# The repository is archived. Its install.sh names themes Gruvbox plus a
+# color variant. It draws the medium contrast, so the hard and soft variants
+# keep the GTK theme made from the palette.
+[ports.gtk]
+repo = "Fausto-Korpsvart/Gruvbox-GTK-Theme"
+commit = "578cd220b5ff6e86b078a6111d26bb20ec8c733f"
+file = "themes/install.sh"
+expect = ["THEME_NAME=Gruvbox", "COLOR_VARIANTS=('-Light' '-Dark')"]
+install = { aur = "gruvbox-gtk-theme-git" }
+
+[ports.obsidian]
+repo = "insanum/obsidian_gruvbox"
+commit = "bec6c083415980155aefc1a0d26c7cfe68fd85eb"
+file = "theme.css"
+
+# The repository is archived; the plugin is still in the Marketplace.
+[ports.jetbrains]
+repo = "Vincent-P/gruvbox-intellij-theme"
+commit = "8cf40ff430af72b13a1a6b026a857437b847e919"
+expect = ['<scheme name="{name}"']
+install = { jetbrains = "com.vincentp.gruvbox-theme" }
+
+[[variants]]
+name = "Gruvbox Dark"
+mode = "dark"
+match.names = ["Gruvbox", "Gruvbox Dark", "Gruvbox Dark Medium"]
+match.schemes = ["gruvbox-dark", "gruvbox-dark-medium"]
+nvim = "gruvbox"
+zed = "Gruvbox Dark"
+gtk = "Gruvbox-Dark"
+obsidian = "Obsidian gruvbox"
+jetbrains = { name = "Gruvbox Dark Medium", file = "src/main/resources/gruvbox_dark_medium.xml" }
+
+[[variants]]
+name = "Gruvbox Dark Hard"
+mode = "dark"
+match.names = ["Gruvbox Dark Hard"]
+match.schemes = ["gruvbox-dark-hard"]
+nvim = "gruvbox"
+zed = "Gruvbox Dark Hard"
+jetbrains = { name = "Gruvbox Dark Hard", file = "src/main/resources/gruvbox_dark_hard.xml" }
+
+[[variants]]
+name = "Gruvbox Dark Soft"
+mode = "dark"
+match.names = ["Gruvbox Dark Soft"]
+match.schemes = ["gruvbox-dark-soft"]
+nvim = "gruvbox"
+zed = "Gruvbox Dark Soft"
+jetbrains = { name = "Gruvbox Dark Soft", file = "src/main/resources/gruvbox_dark_soft.xml" }
+
+[[variants]]
+name = "Gruvbox Light"
+mode = "light"
+match.names = ["Gruvbox", "Gruvbox Light", "Gruvbox Light Medium"]
+match.schemes = ["gruvbox-light", "gruvbox-light-medium"]
+nvim = "gruvbox"
+zed = "Gruvbox Light"
+gtk = "Gruvbox-Light"
+obsidian = "Obsidian gruvbox"
+jetbrains = { name = "Gruvbox Light Medium", file = "src/main/resources/gruvbox_light_medium.xml" }
+
+[[variants]]
+name = "Gruvbox Light Hard"
+mode = "light"
+match.names = ["Gruvbox Light Hard"]
+match.schemes = ["gruvbox-light-hard"]
+nvim = "gruvbox"
+zed = "Gruvbox Light Hard"
+jetbrains = { name = "Gruvbox Light Hard", file = "src/main/resources/gruvbox_light_hard.xml" }
+
+[[variants]]
+name = "Gruvbox Light Soft"
+mode = "light"
+match.names = ["Gruvbox Light Soft"]
+match.schemes = ["gruvbox-light-soft"]
+nvim = "gruvbox"
+zed = "Gruvbox Light Soft"
+jetbrains = { name = "Gruvbox Light Soft", file = "src/main/resources/gruvbox_light_soft.xml" }

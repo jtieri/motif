@@ -165,6 +165,12 @@ pub struct SchemeNames {
     pub gtk_icon_theme: String,
     pub papirus_folder_color: String,
     pub cursor_theme: String,
+    /// The Obsidian community theme to use instead of the dotfiles' own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub obsidian_theme: Option<String>,
+    /// The body classes that theme needs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub obsidian_classes: Option<Vec<String>>,
 }
 
 /// The accent picker's settings.
@@ -251,7 +257,7 @@ impl Serialize for ColorMap {
     }
 }
 
-fn display<T: std::fmt::Display, S: Serializer>(
+pub(crate) fn display<T: std::fmt::Display, S: Serializer>(
     value: &T,
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
@@ -307,6 +313,8 @@ impl Palette {
                     "capitaine-cursors-light"
                 }
                 .to_owned(),
+                obsidian_theme: None,
+                obsidian_classes: None,
             },
             wallpaper: None,
             accents: Accents {

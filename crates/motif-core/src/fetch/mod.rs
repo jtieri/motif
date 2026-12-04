@@ -287,6 +287,17 @@ impl Checkout {
                 path: name(path),
                 source,
             },
+            LoadError::UnrecognizedFile { path } => {
+                LoadError::UnrecognizedFile { path: name(path) }
+            }
+            LoadError::Scheme { path, source } => LoadError::Scheme {
+                path: name(path),
+                source,
+            },
+            LoadError::SeveralSchemes { path, files } => LoadError::SeveralSchemes {
+                path: name(path),
+                files,
+            },
             LoadError::Unnamed { path } => LoadError::Unnamed { path: name(path) },
         }
     }

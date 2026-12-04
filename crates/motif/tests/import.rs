@@ -290,7 +290,7 @@ fn prints_plain_text_when_not_a_terminal() {
     assert!(
         stderr(&output)
             .lines()
-            .all(|l| l.starts_with("motif: warning: lumon: "))
+            .all(|l| l.starts_with("motif: warning: lumon: ") || l.starts_with("motif: registry: "))
     );
     assert!(!output.stderr.contains(&0x1b));
     let usage = motif(tmp.path(), &[&"import"]);
@@ -326,7 +326,16 @@ fn semantic_choice_changes_only_the_status_colors() {
 fn counts_low_contrast_pairs_unless_verbose() {
     let tmp = TempDir::new().expect("temp dir");
     let out = tmp.path();
-    let output = motif(out, &[&"import", &"--output-dir", &out, &theme("nord")]);
+    let output = motif(
+        out,
+        &[
+            &"import",
+            &"--no-ports",
+            &"--output-dir",
+            &out,
+            &theme("nord"),
+        ],
+    );
     assert!(output.status.success());
     let lines: Vec<String> = stderr(&output).lines().map(str::to_owned).collect();
     assert_eq!(lines.len(), 2, "{lines:?}");
@@ -346,7 +355,11 @@ fn counts_low_contrast_pairs_unless_verbose() {
         &[&"import", &"--dry-run", &"--verbose", &theme("nord")],
     );
     assert!(verbose.status.success());
-    let listed: Vec<String> = stderr(&verbose).lines().map(str::to_owned).collect();
+    let listed: Vec<String> = stderr(&verbose)
+        .lines()
+        .filter(|l| !l.starts_with("motif: registry: "))
+        .map(str::to_owned)
+        .collect();
     assert_eq!(listed.len(), count);
     assert!(
         listed
@@ -354,7 +367,10 @@ fn counts_low_contrast_pairs_unless_verbose() {
             .all(|l| l.starts_with("motif: warning: nord: ") && l.contains(" has contrast "))
     );
 
-    let dry = motif(out, &[&"import", &"--dry-run", &theme("nord")]);
+    let dry = motif(
+        out,
+        &[&"import", &"--dry-run", &"--no-ports", &theme("nord")],
+    );
     assert_eq!(stderr(&dry), format!("{}\n", lines[1]));
 
     let quiet = motif(out, &[&"import", &"--dry-run", &"-q", &theme("nord")]);
@@ -395,4 +411,71 @@ fn reports_skipped_lines_after_the_save() {
     let again = motif(tmp.path(), &[&"import", &"--output-dir", &out, &dir]);
     assert_eq!(again.status.code(), Some(1));
     assert_eq!(stderr(&again).lines().count(), 1);
+}
+
+#[test]
+fn names_the_ports_of_a_theme_in_the_registry() {
+    let tmp = TempDir::new().expect("temp dir");
+    let import = |extra: &[&dyn AsRef<std::ffi::OsStr>]| {
+        let mut args: Vec<&dyn AsRef<std::ffi::OsStr>> = vec![&"import", &"--dry-run"];
+        args.extend_from_slice(extra);
+        let output = motif(tmp.path(), &args);
+        assert!(output.status.success(), "{}", stderr(&output));
+        let palette: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON");
+        (palette["meta"]["scheme_names"].clone(), stderr(&output))
+    };
+    let catppuccin = theme("catppuccin");
+
+    let (names, err) = import(&[&catppuccin]);
+    assert_eq!(names["nvim_colorscheme"], "catppuccin-mocha");
+    assert_eq!(names["obsidian_classes"][1], "ctp-accent-mauve");
+    assert_eq!(
+        err.lines().next(),
+        Some(
+            "motif: note: Catppuccin Mocha is in the registry, so the palette names its own \
+             themes for nvim, zed, gtk, obsidian, jetbrains and papirus_folders; --verbose lists \
+             what provides them"
+        )
+    );
+
+    let (names, err) = import(&[&"--no-ports", &catppuccin]);
+    assert_eq!(names["nvim_colorscheme"], "dotfiles-base16");
+    assert!(names.get("obsidian_theme").is_none());
+    assert!(!err.contains("registry"), "{err}");
+
+    let (_, err) = import(&[&"-v", &catppuccin]);
+    let registry: Vec<&str> = err
+        .lines()
+        .filter(|l| l.starts_with("motif: registry: "))
+        .collect();
+    assert_eq!(
+        registry[..3],
+        [
+            "motif: registry: recognized Catppuccin Mocha by its name \"Catppuccin\"",
+            "motif: registry: nvim catppuccin-mocha, from the Neovim plugin catppuccin/nvim",
+            "motif: registry: zed Catppuccin Mocha, from the Zed extension catppuccin",
+        ]
+    );
+    assert_eq!(registry.len(), 7);
+
+    let (_, err) = import(&[&"-q", &catppuccin]);
+    assert_eq!(err, "");
+}
+
+#[test]
+fn says_when_the_theme_names_another_colorscheme() {
+    let tmp = TempDir::new().expect("temp dir");
+    let dir = tmp.path().join("nord");
+    fs::create_dir(&dir).expect("create");
+    fs::copy(theme("nord").join("colors.toml"), dir.join("colors.toml")).expect("copy");
+    fs::write(
+        dir.join("neovim.lua"),
+        "return {\n  { \"EdenEast/nightfox.nvim\" },\n  { \"LazyVim/LazyVim\", opts = { colorscheme = \"nordfox\" } },\n}\n",
+    )
+    .expect("write");
+    let output = motif(tmp.path(), &[&"import", &"--dry-run", &"-v", &dir]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(stderr(&output).contains(
+        "motif: registry: the theme's neovim.lua names nordfox; the registry's nord is used instead\n"
+    ));
 }

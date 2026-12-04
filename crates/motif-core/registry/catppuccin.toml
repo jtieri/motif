@@ -1,0 +1,95 @@
+# Catppuccin: https://catppuccin.com
+#
+# The ports follow the dotfiles' curated catppuccin-mocha palette: the
+# lavender GTK build, mauve Papirus folders and Obsidian accent, and the
+# default capitaine cursors. Omarchy's built-in "Catppuccin" is Mocha.
+
+family = "Catppuccin"
+
+[ports.nvim]
+repo = "catppuccin/nvim"
+commit = "edefef779ab08ce1a4a404713e3012b0d202bd35"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "catppuccin/zed"
+commit = "4314cb05c74d141b7962290a41d6087e8c0ad02f"
+file = "themes/catppuccin-mauve.json"
+install = { zed = "catppuccin" }
+
+# catppuccin/gtk is archived; the AUR packages still build its last release.
+# Theme names are made by build.py from the flavor, accent, size and tweaks.
+[ports.gtk]
+repo = "catppuccin/gtk"
+commit = "23b52b5b9cde1e11c07315e79a55804d2ac77e3a"
+file = "sources/build/context.py"
+expect = [
+    "{self.theme_name}-{self.flavor.identifier}-{self.accent.identifier}-{self.size}+{self.tweaks.id() or 'default'}",
+]
+
+[ports.obsidian]
+repo = "catppuccin/obsidian"
+commit = "5f36251340fb442b94492f4ec7d8e5093e0b50ad"
+file = "theme.css"
+
+# The scheme names are "Catppuccin " and the flavor's name.
+[ports.jetbrains]
+repo = "catppuccin/jetbrains"
+commit = "e9ba5c1fed6513a903036ac0a027f474a97a95d5"
+file = "templates/editor.tera"
+expect = ['"Catppuccin " ~ flavor.name']
+install = { jetbrains = "com.github.catppuccin.jetbrains" }
+
+[ports.papirus_folders]
+repo = "catppuccin/papirus-folders"
+commit = "f83671d17ea67e335b34f8028a7e6d78bca735d7"
+file = "src/22x22/places/folder-{name}.svg"
+install = { aur = "papirus-folders-catppuccin-git" }
+
+[[variants]]
+name = "Catppuccin Latte"
+mode = "light"
+match.names = ["Catppuccin", "Catppuccin Latte"]
+match.schemes = ["catppuccin-latte"]
+nvim = "catppuccin-latte"
+zed = "Catppuccin Latte"
+gtk = { name = "catppuccin-latte-lavender-standard+default", install = { aur = "catppuccin-gtk-theme-latte" } }
+obsidian = { name = "Catppuccin", classes = ["ctp-latte", "ctp-accent-mauve"] }
+jetbrains = "Catppuccin Latte"
+papirus_folders = "cat-latte-mauve"
+
+[[variants]]
+name = "Catppuccin Frappé"
+mode = "dark"
+match.names = ["Catppuccin Frappé", "Catppuccin Frappe"]
+match.schemes = ["catppuccin-frappe"]
+nvim = "catppuccin-frappe"
+zed = "Catppuccin Frappé"
+gtk = { name = "catppuccin-frappe-lavender-standard+default", install = { aur = "catppuccin-gtk-theme-frappe" } }
+obsidian = { name = "Catppuccin", classes = ["ctp-frappe", "ctp-accent-mauve"] }
+jetbrains = "Catppuccin Frappé"
+papirus_folders = "cat-frappe-mauve"
+
+[[variants]]
+name = "Catppuccin Macchiato"
+mode = "dark"
+match.names = ["Catppuccin Macchiato"]
+match.schemes = ["catppuccin-macchiato"]
+nvim = "catppuccin-macchiato"
+zed = "Catppuccin Macchiato"
+gtk = { name = "catppuccin-macchiato-lavender-standard+default", install = { aur = "catppuccin-gtk-theme-macchiato" } }
+obsidian = { name = "Catppuccin", classes = ["ctp-macchiato", "ctp-accent-mauve"] }
+jetbrains = "Catppuccin Macchiato"
+papirus_folders = "cat-macchiato-mauve"
+
+[[variants]]
+name = "Catppuccin Mocha"
+mode = "dark"
+match.names = ["Catppuccin", "Catppuccin Mocha"]
+match.schemes = ["catppuccin-mocha"]
+nvim = "catppuccin-mocha"
+zed = "Catppuccin Mocha"
+gtk = { name = "catppuccin-mocha-lavender-standard+default", install = { aur = "catppuccin-gtk-theme-mocha" } }
+obsidian = { name = "Catppuccin", classes = ["ctp-mocha", "ctp-accent-mauve"] }
+jetbrains = "Catppuccin Mocha"
+papirus_folders = "cat-mocha-mauve"

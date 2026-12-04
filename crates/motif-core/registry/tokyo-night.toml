@@ -1,0 +1,78 @@
+# Tokyo Night, as folke/tokyonight.nvim draws it: https://github.com/folke/tokyonight.nvim
+#
+# These match the dotfiles' four curated tokyonight palettes. The scheme
+# tokyo-night-light is the older Visual Studio Code light theme, not Day, so
+# it is left out.
+
+family = "Tokyo Night"
+
+[ports.nvim]
+repo = "folke/tokyonight.nvim"
+commit = "d8e9ca64c0b8e574051f14bf1486ecd12b81de89"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "ssaunderss/zed-tokyo-night"
+commit = "43d436251e5246647d3a0da0d710c04df9cd68f7"
+file = "themes/tokyo-night.json"
+install = { zed = "tokyo-night" }
+
+# The repository is archived. Its install.sh names themes Tokyonight plus a
+# color variant and, with --tweaks, a Storm or Moon suffix. The AUR package
+# installs only Night and Day; Storm and Moon are built from the repository.
+[ports.gtk]
+repo = "Fausto-Korpsvart/Tokyonight-GTK-Theme"
+commit = "6c340e058e84c1975a038a8e5d1e384477225dc0"
+file = "themes/install.sh"
+expect = ["THEME_NAME=Tokyonight", "COLOR_VARIANTS=('-Light' '-Dark')"]
+install = { aur = "tokyonight-gtk-theme-git" }
+
+[ports.obsidian]
+repo = "tcmmichaelb139/obsidian-tokyonight"
+commit = "ea61250cc7560bd1adac5b552068209ecbacedc7"
+file = "theme.css"
+
+[[variants]]
+name = "Tokyo Night"
+mode = "dark"
+match.names = ["Tokyo Night", "Tokyonight Night", "Tokyo Night Night"]
+match.schemes = ["tokyo-night-dark"]
+nvim = "tokyonight-night"
+zed = "Tokyo Night"
+gtk = "Tokyonight-Dark"
+obsidian = "Tokyo Night"
+
+[[variants]]
+name = "Tokyo Night Storm"
+mode = "dark"
+match.names = ["Tokyo Night Storm", "Tokyonight Storm"]
+match.schemes = ["tokyo-night-storm"]
+nvim = "tokyonight-storm"
+zed = "Tokyo Night Storm"
+
+[variants.gtk]
+name = "Tokyonight-Dark-Storm"
+expect = ["THEME_NAME=Tokyonight", "COLOR_VARIANTS=('-Light' '-Dark')", 'ctype="-Storm"']
+install = { build = "--tweaks storm" }
+
+[[variants]]
+name = "Tokyo Night Moon"
+mode = "dark"
+match.names = ["Tokyo Night Moon", "Tokyonight Moon"]
+match.schemes = ["tokyo-night-moon"]
+nvim = "tokyonight-moon"
+zed = "Tokyo Night Moon"
+
+[variants.gtk]
+name = "Tokyonight-Dark-Moon"
+expect = ["THEME_NAME=Tokyonight", "COLOR_VARIANTS=('-Light' '-Dark')", 'ctype="-Moon"']
+install = { build = "--tweaks moon" }
+
+[[variants]]
+name = "Tokyo Night Day"
+mode = "light"
+match.names = ["Tokyo Night", "Tokyo Night Day", "Tokyonight Day"]
+nvim = "tokyonight-day"
+zed = "Tokyo Night Light"
+gtk = "Tokyonight-Light"
+obsidian = "Tokyo Night"

@@ -93,7 +93,7 @@ fn table(scan: &Scan) -> String {
 
 /// Returns a size in the largest unit that keeps it at least 1, with one
 /// decimal, as `ls -h` does.
-fn size(bytes: u64) -> String {
+pub(crate) fn size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["B", "KiB", "MiB", "GiB"];
     let mut value = bytes;
     let mut unit = 0;

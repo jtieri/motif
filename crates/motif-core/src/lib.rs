@@ -7,13 +7,17 @@ pub mod contrast;
 pub mod fetch;
 pub mod file;
 mod http;
+pub mod listing;
 pub mod neovim;
 pub mod omarchy;
 pub mod palette;
+pub mod peek;
+pub mod registry;
 pub mod slug;
 pub mod source;
 pub mod store;
 mod theme;
+pub mod tinted;
 pub mod validate;
 pub mod wallpaper;
 

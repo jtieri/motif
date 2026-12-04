@@ -81,6 +81,8 @@ fn read_palette(json: &str) -> Result<Palette, Box<dyn Error>> {
                 gtk_icon_theme: text(&names["gtk_icon_theme"]),
                 papirus_folder_color: text(&names["papirus_folder_color"]),
                 cursor_theme: text(&names["cursor_theme"]),
+                obsidian_theme: names["obsidian_theme"].as_str().map(str::to_owned),
+                obsidian_classes: None,
             },
             wallpaper: None,
             accents: Accents {

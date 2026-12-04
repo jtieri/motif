@@ -51,8 +51,8 @@ const KEEP: u32 = 3840;
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum WallpaperError {
-    /// The data is neither a PNG nor a JPEG image.
-    #[error("not a PNG or JPEG image")]
+    /// The data is not a PNG, JPEG or WebP image.
+    #[error("not a PNG, JPEG or WebP image")]
     Unsupported,
     /// The image is larger than the limits allow.
     #[error(
@@ -81,17 +81,17 @@ pub struct Wallpaper {
 }
 
 impl Wallpaper {
-    /// Decodes a PNG or JPEG image within the default [`Limits`].
+    /// Decodes a PNG, JPEG or WebP image within the default [`Limits`].
     ///
     /// # Errors
     ///
-    /// Returns an error if the data is not a PNG or JPEG image, if the image
+    /// Returns an error if the data is not a PNG, JPEG or WebP image, if the image
     /// is larger than the limits, or if it cannot be decoded.
     pub fn decode(bytes: &[u8]) -> Result<Self, WallpaperError> {
         Self::decode_with_limits(bytes, Limits::default())
     }
 
-    /// Decodes a PNG or JPEG image within `limits`.
+    /// Decodes a PNG, JPEG or WebP image within `limits`.
     ///
     /// The image's size is read from its header and checked before any
     /// pixels are decoded, so a small file that claims to be huge is
@@ -105,7 +105,10 @@ impl Wallpaper {
             let reader = ImageReader::new(Cursor::new(bytes))
                 .with_guessed_format()
                 .map_err(|err| WallpaperError::Decode(err.into()))?;
-            if !matches!(reader.format(), Some(ImageFormat::Png | ImageFormat::Jpeg)) {
+            if !matches!(
+                reader.format(),
+                Some(ImageFormat::Png | ImageFormat::Jpeg | ImageFormat::WebP)
+            ) {
                 return Err(WallpaperError::Unsupported);
             }
             Ok(reader)
@@ -184,4 +187,41 @@ impl Wallpaper {
 fn scale(x: u32, num: u32, den: u32) -> u32 {
     let v = (u64::from(x) * u64::from(num) + u64::from(den) / 2) / u64::from(den.max(1));
     u32::try_from(v).unwrap_or(u32::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../motif-core/tests/fixtures");
+
+    fn fixture(name: &str) -> Vec<u8> {
+        std::fs::read(format!("{FIXTURES}/wallpapers/{name}")).expect("fixture")
+    }
+
+    #[test]
+    fn decodes_each_format() {
+        for (name, size) in [
+            ("city.png", (64, 36)),
+            ("dusk.jpg", (48, 27)),
+            ("leaf.webp", (40, 24)),
+            ("mist.webp", (40, 24)),
+        ] {
+            let wallpaper = Wallpaper::decode(&fixture(name)).expect(name);
+            assert_eq!((wallpaper.width(), wallpaper.height()), size, "{name}");
+        }
+    }
+
+    #[test]
+    fn refuses_other_formats_and_damaged_images() {
+        assert!(matches!(
+            Wallpaper::decode(b"GIF89a\x01\x00\x01\x00"),
+            Err(WallpaperError::Unsupported)
+        ));
+        let webp = fixture("mist.webp");
+        assert!(matches!(
+            Wallpaper::decode(&webp[..webp.len() / 2]),
+            Err(WallpaperError::Decode(_))
+        ));
+    }
 }

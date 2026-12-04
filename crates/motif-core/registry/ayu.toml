@@ -1,0 +1,54 @@
+# Ayu: https://github.com/ayu-theme
+#
+# Plain "Ayu" is the dark variant in a dark theme and the light one in a
+# light theme.
+
+family = "Ayu"
+
+[ports.nvim]
+repo = "Shatur/neovim-ayu"
+commit = "e5a9f0fa2918d6b5f57c21b3ac014314ee5e41c8"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "zed-industries/zed"
+commit = "2593960ff06b1f3e6ad5338b607400621e523d49"
+file = "assets/themes/ayu/ayu.json"
+install = "builtin"
+
+[[variants]]
+name = "Ayu Dark"
+mode = "dark"
+match.names = ["Ayu", "Ayu Dark"]
+match.schemes = ["ayu-dark"]
+nvim = "ayu-dark"
+zed = "Ayu Dark"
+
+[[variants]]
+name = "Ayu Mirage"
+mode = "dark"
+match.names = ["Ayu Mirage"]
+match.schemes = ["ayu-mirage"]
+nvim = "ayu-mirage"
+zed = "Ayu Mirage"
+
+# An older theme, with obsidian.css in place of theme.css.
+[variants.obsidian]
+name = "Ayu Mirage"
+repo = "bcdavasconcelos/Obsidian-Ayu_Mirage"
+commit = "89e2dcbf052c727d56ef515cd51a685614f0f201"
+file = "obsidian.css"
+
+[[variants]]
+name = "Ayu Light"
+mode = "light"
+match.names = ["Ayu", "Ayu Light"]
+match.schemes = ["ayu-light"]
+nvim = "ayu-light"
+zed = "Ayu Light"
+
+[variants.obsidian]
+name = "Ayu"
+repo = "bcdavasconcelos/Obsidian-Ayu"
+commit = "429888ba378770da43b6f95ebe6e4ea9a24308bb"
+file = "obsidian.css"

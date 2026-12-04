@@ -1,5 +1,5 @@
-//! Finding the theme a command names: a local folder, an `https://` URL,
-//! GitHub's `owner/repo`, or a name in the Omarchy catalog.
+//! Finding the theme a command names: a local folder or scheme file, an
+//! `https://` URL, GitHub's `owner/repo`, or a name in the Omarchy catalog.
 
 use std::ffi::OsStr;
 use std::fmt::Write as _;
@@ -13,17 +13,18 @@ use motif_core::fetch::{self, Checkout, FetchError, Limits, Remote, RemoteError}
 use motif_core::wallpaper::{self, Scan, WallpaperError};
 use motif_core::{LoadError, Loaded};
 
-/// A theme folder ready to read, fetched or local.
+/// A theme ready to read, fetched or local.
 #[derive(Debug)]
 pub(crate) enum Located {
-    /// A folder on this machine.
+    /// A folder, or a theme file such as a Base16 scheme, on this machine.
     Local(PathBuf),
     /// A repository fetched into the cache, removed when this is dropped.
     Fetched(Box<Checkout>),
 }
 
 impl Located {
-    /// Returns the theme folder.
+    /// Returns the theme folder, or the theme file of a format whose themes
+    /// are single files.
     pub(crate) fn dir(&self) -> &Path {
         match self {
             Self::Local(dir) => dir,
@@ -34,7 +35,7 @@ impl Located {
     /// Reads the theme.
     pub(crate) fn load(&self) -> Result<Loaded, LoadError> {
         match self {
-            Self::Local(dir) => motif_core::source::load(dir),
+            Self::Local(path) => motif_core::source::load_path(path),
             Self::Fetched(checkout) => checkout.load(),
         }
     }
@@ -50,8 +51,11 @@ impl Located {
     }
 
     /// Lists the theme's wallpapers, naming the files of a fetched theme
-    /// as [`name`](Self::name) does in any error.
+    /// as [`name`](Self::name) does in any error. A theme file has none.
     pub(crate) fn wallpapers(&self) -> Result<Scan, WallpaperError> {
+        if !self.dir().is_dir() {
+            return Ok(Scan::default());
+        }
         wallpaper::scan(self.dir()).map_err(|err| match err {
             WallpaperError::Read { path, source } => WallpaperError::Read {
                 path: self.name(&path),
@@ -87,7 +91,7 @@ pub(crate) enum LocateError {
         #[source]
         source: io::Error,
     },
-    #[error("{} is not a folder", path.display())]
+    #[error("{} is neither a folder nor a file", path.display())]
     NotAFolder { path: PathBuf },
     #[error("cannot fetch {arg:?}")]
     Address {
@@ -148,8 +152,9 @@ pub(crate) fn cache() -> Result<Cache, LocateError> {
 /// Finds the theme `arg` names and fetches it if it is remote.
 ///
 /// An argument with `://` is an address; an existing path, or one that
-/// starts with `/`, `.` or `~`, is a local folder; `owner/repo` is a GitHub
-/// repository; a name without a slash is looked up in the catalog.
+/// starts with `/`, `.` or `~`, is a local folder or theme file;
+/// `owner/repo` is a GitHub repository; a name without a slash is looked up
+/// in the catalog.
 pub(crate) fn locate(arg: &OsStr) -> Result<Located, LocateError> {
     let path = Path::new(arg);
     let text = arg.to_str();
@@ -176,14 +181,14 @@ fn looks_like_path(text: &str) -> bool {
 }
 
 fn local(path: &Path) -> Result<Located, LocateError> {
-    let dir = fs::canonicalize(path).map_err(|source| LocateError::Path {
+    let path = fs::canonicalize(path).map_err(|source| LocateError::Path {
         path: path.to_owned(),
         source,
     })?;
-    if !dir.is_dir() {
-        return Err(LocateError::NotAFolder { path: dir });
+    if !path.is_dir() && !path.is_file() {
+        return Err(LocateError::NotAFolder { path });
     }
-    Ok(Located::Local(dir))
+    Ok(Located::Local(path))
 }
 
 fn fetch_remote(text: &str) -> Result<Located, LocateError> {
@@ -194,7 +199,8 @@ fn fetch_remote(text: &str) -> Result<Located, LocateError> {
     fetch_entry(remote)
 }
 
-fn fetch_entry(remote: Remote) -> Result<Located, LocateError> {
+/// Fetches the repository `remote` into motif's cache.
+pub(crate) fn fetch_entry(remote: Remote) -> Result<Located, LocateError> {
     let cache = cache()?;
     match fetch::fetch(&remote, &cache, &Limits::default()) {
         Ok(checkout) => Ok(Located::Fetched(Box::new(checkout))),

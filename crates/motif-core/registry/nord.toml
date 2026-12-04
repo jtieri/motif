@@ -1,0 +1,47 @@
+# Nord: https://www.nordtheme.com
+#
+# Nord is dark only; the "Nord Light" scheme is not part of it. Nord has no
+# GTK theme of its own, so Nordic, the GTK theme made after it, stands in.
+
+family = "Nord"
+
+[[variants]]
+name = "Nord"
+mode = "dark"
+match.names = ["Nord"]
+match.schemes = ["nord"]
+
+[variants.nvim]
+name = "nord"
+repo = "gbprod/nord.nvim"
+commit = "87394d4fc35c901bbe38326a78d31ab1ead826b6"
+file = "colors/nord.lua"
+
+[variants.zed]
+name = "Nord Dark"
+repo = "mikasius/zed-nord-theme"
+commit = "d0b459c49797aec598622bed992537e4a83688da"
+file = "themes/nord.json"
+install = { zed = "nord" }
+
+[variants.gtk]
+name = "Nordic"
+repo = "EliverLara/Nordic"
+commit = "be5bda37ba01139650e34238336e58e065d2f406"
+file = "index.theme"
+expect = ["Name={name}"]
+install = { aur = "nordic-theme" }
+
+[variants.obsidian]
+name = "Obsidian Nord"
+repo = "insanum/obsidian_nord"
+commit = "f40209f976fab19ae7590018591fd5311e6af7f4"
+file = "theme.css"
+
+[variants.jetbrains]
+name = "Nord"
+repo = "nordtheme/jetbrains"
+commit = "770a9eaedbf701ed8617ba6359988bb45c89bc6b"
+file = "resources/themes/nord.xml"
+expect = ['<scheme name="{name}"']
+install = { jetbrains = "com.arcticicestudio.nord.jetbrains" }

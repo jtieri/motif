@@ -1,0 +1,40 @@
+# Solarized: https://ethanschoonover.com/solarized/
+#
+# solarized.nvim has one colorscheme and reads the dark or light mode from
+# Neovim's 'background'. The repository is archived.
+
+family = "Solarized"
+
+[ports.nvim]
+repo = "maxmx03/solarized.nvim"
+commit = "a8085e29883ddcfb39bd46197eb32ef00df05368"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "harmtemolder/Solarized.zed"
+commit = "28609d16dcc07a5b6f434a44fe413bed1583541d"
+file = "themes/solarized.json"
+install = { zed = "solarized" }
+
+[ports.obsidian]
+repo = "harmtemolder/obsidian-solarized"
+commit = "11cc702755b912abcedbebb6328a32ffddc03eff"
+file = "theme.css"
+
+[[variants]]
+name = "Solarized Dark"
+mode = "dark"
+match.names = ["Solarized", "Solarized Dark"]
+match.schemes = ["solarized-dark"]
+nvim = "solarized"
+zed = "Solarized Dark"
+obsidian = "Solarized"
+
+[[variants]]
+name = "Solarized Light"
+mode = "light"
+match.names = ["Solarized", "Solarized Light"]
+match.schemes = ["solarized-light"]
+nvim = "solarized"
+zed = "Solarized Light"
+obsidian = "Solarized"

@@ -1,0 +1,60 @@
+# Rosé Pine: https://rosepinetheme.com
+#
+# Omarchy's built-in "Rose Pine" is Dawn, the light variant, which the mode
+# rule tells apart from the dark main variant of the same name.
+
+family = "Rosé Pine"
+
+[ports.nvim]
+repo = "rose-pine/neovim"
+commit = "ff483051a47e27d84bdef47703538df1ed9f4a47"
+file = "colors/{name}.lua"
+
+[ports.zed]
+repo = "rose-pine/zed"
+commit = "1446d31a2eec6bee627883d523ec63ef5c78ec9b"
+install = { zed = "rose-pine-theme" }
+
+[ports.gtk]
+repo = "rose-pine/gtk"
+commit = "598be13da94f7083ddfc65d3601690ce650ea244"
+file = "gtk3/{name}/index.theme"
+install = { aur = "rose-pine-gtk-theme-full" }
+
+# One theme draws main and Dawn; its rose-moon class switches the dark mode
+# to Moon.
+[ports.obsidian]
+repo = "rose-pine/obsidian"
+commit = "9af84f6c6c066a8a81e13973dfa88b84cd45f504"
+file = "theme.css"
+
+[[variants]]
+name = "Rosé Pine"
+mode = "dark"
+match.names = ["Rosé Pine", "Rose Pine", "Rosé Pine Main", "Rose Pine Main", "Rose Pine Dark"]
+match.schemes = ["rose-pine"]
+match.omarchy = ["https://github.com/guilhermetk/omarchy-rose-pine-dark"]
+nvim = "rose-pine-main"
+zed = { name = "Rosé Pine", file = "themes/rose-pine.json" }
+gtk = "rose-pine-gtk"
+obsidian = "Rose Pine"
+
+[[variants]]
+name = "Rosé Pine Moon"
+mode = "dark"
+match.names = ["Rosé Pine Moon", "Rose Pine Moon"]
+match.schemes = ["rose-pine-moon"]
+nvim = "rose-pine-moon"
+zed = { name = "Rosé Pine Moon", file = "themes/rose-pine-moon.json" }
+gtk = "rose-pine-moon-gtk"
+obsidian = { name = "Rose Pine", classes = ["rose-moon"] }
+
+[[variants]]
+name = "Rosé Pine Dawn"
+mode = "light"
+match.names = ["Rosé Pine", "Rose Pine", "Rosé Pine Dawn", "Rose Pine Dawn"]
+match.schemes = ["rose-pine-dawn"]
+nvim = "rose-pine-dawn"
+zed = { name = "Rosé Pine Dawn", file = "themes/rose-pine-dawn.json" }
+gtk = "rose-pine-dawn-gtk"
+obsidian = "Rose Pine"

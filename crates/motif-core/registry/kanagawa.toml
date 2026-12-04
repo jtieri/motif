@@ -1,0 +1,56 @@
+# Kanagawa: https://github.com/rebelot/kanagawa.nvim
+#
+# Omarchy's built-in "Kanagawa" and the scheme named plainly kanagawa are
+# Wave, the default.
+
+family = "Kanagawa"
+
+[ports.nvim]
+repo = "rebelot/kanagawa.nvim"
+commit = "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3"
+file = "colors/{name}.vim"
+
+[ports.zed]
+repo = "ethangilmore/zed-kanagawa"
+commit = "e844633f3e64d208459d65f246190491ad0a61df"
+file = "themes/Kanagawa.json"
+install = { zed = "kanagawa-themes" }
+
+[[variants]]
+name = "Kanagawa Wave"
+mode = "dark"
+match.names = ["Kanagawa", "Kanagawa Wave"]
+match.schemes = ["kanagawa"]
+nvim = "kanagawa-wave"
+zed = "Kanagawa Wave"
+
+# The repository is archived. Its install.sh names themes Kanagawa plus a
+# color variant; the AUR package leaves out the Dragon tweak.
+[variants.gtk]
+name = "Kanagawa-Dark"
+repo = "Fausto-Korpsvart/Kanagawa-GKT-Theme"
+commit = "55ca4ba249eba21f861b9866b71ab41bb8930318"
+file = "themes/install.sh"
+expect = ["THEME_NAME=Kanagawa", "COLOR_VARIANTS=('-Light' '-Dark')"]
+install = { aur = "kanagawa-gtk-theme-git" }
+
+[variants.obsidian]
+name = "Kanagawa"
+repo = "sspaeti/obsidian_kanagawa"
+commit = "121ad41b9ecc948cdd0a1edff2d1ed3ee8733e2a"
+file = "theme.css"
+
+[[variants]]
+name = "Kanagawa Dragon"
+mode = "dark"
+match.names = ["Kanagawa Dragon"]
+match.schemes = ["kanagawa-dragon"]
+nvim = "kanagawa-dragon"
+zed = "Kanagawa Dragon"
+
+[[variants]]
+name = "Kanagawa Lotus"
+mode = "light"
+match.names = ["Kanagawa", "Kanagawa Lotus"]
+nvim = "kanagawa-lotus"
+zed = "Kanagawa Lotus"

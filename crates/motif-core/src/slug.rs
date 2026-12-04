@@ -3,6 +3,9 @@
 use std::fmt;
 use std::str::FromStr;
 
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
+
 /// The longest slug allowed, in bytes.
 pub const MAX_LEN: usize = 64;
 
@@ -24,7 +27,7 @@ pub const RESERVED: &str = "wallpaper-derived";
 ///
 /// let slug: Slug = "tokyo-night".parse()?;
 /// assert_eq!(slug.as_str(), "tokyo-night");
-/// assert_eq!(Slug::from_name("Rosé Pine Moon")?.as_str(), "ros-pine-moon");
+/// assert_eq!(Slug::from_name("Rosé Pine Moon")?.as_str(), "rose-pine-moon");
 /// assert!("Tokyo Night".parse::<Slug>().is_err());
 /// # Ok::<(), motif_core::SlugError>(())
 /// ```
@@ -32,16 +35,17 @@ pub const RESERVED: &str = "wallpaper-derived";
 pub struct Slug(String);
 
 impl Slug {
-    /// Makes a slug from a display name: ASCII letters are lowercased, every
-    /// run of other characters becomes one hyphen, and hyphens are trimmed
-    /// from both ends.
+    /// Makes a slug from a display name: Latin letters with accents become
+    /// their base letters, as `é` becomes `e` and `ß` becomes `ss`, ASCII
+    /// letters are lowercased, every run of other characters becomes one
+    /// hyphen, and hyphens are trimmed from both ends.
     ///
     /// # Errors
     ///
     /// Returns a [`SlugError`] if the result is empty, too long or reserved.
     pub fn from_name(name: &str) -> Result<Self, SlugError> {
         let mut slug = String::with_capacity(name.len());
-        for c in name.chars() {
+        for c in fold(name).chars() {
             if c.is_ascii_alphanumeric() {
                 slug.push(c.to_ascii_lowercase());
             } else if !slug.is_empty() && !slug.ends_with('-') {
@@ -107,6 +111,38 @@ impl AsRef<str> for Slug {
     }
 }
 
+/// Folds Latin letters to their base letters: the accents that Unicode
+/// decomposes into combining marks are dropped, and the letters it does not
+/// decompose are spelled out. Other scripts are left as they are.
+fn fold(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for c in name.nfd().filter(|&c| !is_combining_mark(c)) {
+        let spelled = match c {
+            'ß' => "ss",
+            'ẞ' => "SS",
+            'æ' => "ae",
+            'Æ' => "AE",
+            'œ' => "oe",
+            'Œ' => "OE",
+            'ø' => "o",
+            'Ø' => "O",
+            'đ' | 'ð' => "d",
+            'Đ' | 'Ð' => "D",
+            'ł' => "l",
+            'Ł' => "L",
+            'þ' => "th",
+            'Þ' => "TH",
+            'ı' => "i",
+            _ => {
+                out.push(c);
+                continue;
+            }
+        };
+        out.push_str(spelled);
+    }
+    out
+}
+
 /// The error returned when a string is not a valid slug.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("invalid slug {slug:?}: {kind}")]
@@ -159,11 +195,30 @@ mod tests {
             slug("Wallpaper Derived").unwrap_err().kind(),
             SlugErrorKind::Reserved
         );
-        assert_eq!(slug("ñ").unwrap_err().kind(), SlugErrorKind::Empty);
+        assert_eq!(slug("ñ").unwrap(), "n");
+        assert_eq!(
+            slug("東京 ナイト").unwrap_err().kind(),
+            SlugErrorKind::Empty
+        );
+        assert_eq!(slug("Ночь 2").unwrap(), "2");
         assert_eq!(
             slug(&"a".repeat(65)).unwrap_err().kind(),
             SlugErrorKind::TooLong
         );
+    }
+
+    #[test]
+    fn folds_latin_accents() {
+        let slug = |name| Slug::from_name(name).map(|s| s.0).unwrap();
+        assert_eq!(slug("Rosé Pine"), "rose-pine");
+        assert_eq!(slug("Pastelón de Amarillos"), "pastelon-de-amarillos");
+        assert_eq!(slug("Señor Ñandú"), "senor-nandu");
+        assert_eq!(slug("Über Grün"), "uber-grun");
+        assert_eq!(slug("Smørrebrød Ø"), "smorrebrod-o");
+        assert_eq!(slug("Straße"), "strasse");
+        assert_eq!(slug("Łódź Æther"), "lodz-aether");
+        // Composed and decomposed spellings give the same slug.
+        assert_eq!(slug("Ros\u{e9}"), slug("Rose\u{301}"));
     }
 
     #[test]

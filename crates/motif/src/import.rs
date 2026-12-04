@@ -7,10 +7,11 @@ use std::path::{Path, PathBuf};
 
 use clap::ValueEnum;
 use clap::builder::NonEmptyStringValueParser;
+use motif_core::registry::{Match, PortKind, Registry};
 use motif_core::store::{self, Overwrite, WriteError};
 use motif_core::validate::{ContrastWarning, Problem};
-use motif_core::wallpaper::{self, Image, WallpaperError};
-use motif_core::{LoadError, Options, Palette, Semantic, Slug, SlugError, Warning};
+use motif_core::wallpaper::{self, Image, Rejected, WallpaperError};
+use motif_core::{LoadError, Loaded, Options, Palette, Semantic, Slug, SlugError};
 
 use crate::locate::{self, LocateError, Located};
 
@@ -21,13 +22,21 @@ use crate::locate::{self, LocateError, Located};
 /// it. With --wallpapers, the theme's wallpapers are copied into
 /// ~/Pictures/wallpapers/SLUG/ and one of them is set with the palette.
 /// An existing palette or wallpaper is never replaced without --force.
+///
+/// A theme listed by `motif registry`, in any format, gets that theme's own
+/// Neovim, Zed, GTK and Obsidian themes in its palette, where it has them,
+/// in place of the ones motif generates; --verbose names them and what
+/// provides them. motif installs none of them.
 #[derive(Debug, clap::Args)]
 #[command(after_help = "\
 THEME is one of:
   a folder           ~/src/omarchy-nord-theme
+  a scheme file      ~/src/schemes/base16/nord.yaml (Base16 or Base24)
   an https:// URL    https://github.com/owner/omarchy-nord-theme
   GitHub owner/repo  owner/omarchy-nord-theme
   a catalog name     Nord (see motif catalog)
+
+A folder or repository holds an Omarchy theme or a single scheme file.
 
 A repository is cloned without running anything from it: https only, no
 hooks, submodules, LFS or symbolic links, with its size capped.
@@ -35,11 +44,13 @@ hooks, submodules, LFS or symbolic links, with its size capped.
 Examples:
   motif import ~/src/omarchy-nord-theme
   motif import --name 'Nord Frost' --semantic fixed ./nord
+  motif import ~/src/schemes/base24/dracula.yaml
   motif import --wallpapers all 'Tokyo Night'
   motif import --wallpapers 1-city.jpg,2-rain.png --wallpaper 2-rain.png owner/repo
   motif import --dry-run ./nord | jq .palette")]
 pub(crate) struct Args {
-    /// The theme: a folder, an https:// URL, owner/repo or a catalog name.
+    /// The theme: a folder, a scheme file, an https:// URL, owner/repo or a
+    /// catalog name.
     #[arg(value_name = "THEME")]
     theme: OsString,
 
@@ -68,14 +79,19 @@ pub(crate) struct Args {
     /// Which wallpapers to copy: none, all, or file names separated by
     /// commas [default: none]
     ///
-    /// `motif wallpapers THEME` lists them with their sizes. Only jpg, jpeg
-    /// and png images that pass motif's checks are copied.
+    /// `motif wallpapers THEME` lists them with their sizes. Only jpg, jpeg,
+    /// png and webp images that pass motif's checks are copied.
     #[arg(long, value_name = "WHICH", value_parser = parse_wallpapers)]
     wallpapers: Option<Wallpapers>,
 
     /// The copied wallpaper to set with the palette [default: the first]
     #[arg(long, value_name = "NAME", requires = "wallpapers")]
     wallpaper: Option<String>,
+
+    /// Keep motif's generated themes for Neovim, Zed, GTK and the rest, even
+    /// for a theme in the registry.
+    #[arg(long)]
+    no_ports: bool,
 
     /// Print the palette to standard output and save nothing.
     #[arg(long)]
@@ -96,7 +112,8 @@ struct Verbosity {
     #[arg(short, long)]
     quiet: bool,
 
-    /// List each pair of colors below WCAG contrast, instead of a count.
+    /// Name the ports from the registry and what provides them, and list
+    /// each pair of colors below WCAG contrast instead of a count.
     ///
     /// Low contrast is reported, never fixed: an imported theme keeps the
     /// colors its author chose.
@@ -130,7 +147,7 @@ fn parse_slug(s: &str) -> Result<Slug, String> {
 
 /// The wallpapers chosen with --wallpapers.
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum Wallpapers {
+pub(crate) enum Wallpapers {
     None,
     All,
     Named(Vec<String>),
@@ -207,89 +224,79 @@ fn list(problems: &[Problem]) -> String {
         .join("; ")
 }
 
+/// What to import, settled before anything is read.
+#[derive(Debug, Clone)]
+pub(crate) struct Request {
+    /// The choices the theme does not settle.
+    pub(crate) options: Options,
+    /// Which wallpapers to copy.
+    pub(crate) wallpapers: Wallpapers,
+    /// The copied wallpaper to set with the palette, or the first.
+    pub(crate) main_wallpaper: Option<String>,
+    /// The folder to save the palette in, or `None` to save nothing.
+    pub(crate) output_dir: Option<PathBuf>,
+    /// Whether an existing palette or wallpaper may be replaced.
+    pub(crate) overwrite: Overwrite,
+    /// Whether a theme in the registry gets its own ports in the palette.
+    pub(crate) ports: bool,
+}
+
+/// What an import made and wrote.
+#[derive(Debug)]
+pub(crate) struct Outcome {
+    /// The palette.
+    pub(crate) palette: Palette,
+    /// The registry variant the theme was recognized as.
+    pub(crate) matched: Option<Match<'static>>,
+    /// The palette as saved, or as it would have been.
+    pub(crate) json: String,
+    /// The pairs of colors below WCAG contrast.
+    pub(crate) contrast: Vec<ContrastWarning>,
+    /// The palette file written, unless nothing was saved.
+    pub(crate) saved: Option<PathBuf>,
+    /// How many wallpapers were copied, and where to.
+    pub(crate) copied: Option<(usize, PathBuf)>,
+    /// The wallpapers left out of `--wallpapers all` because they fail
+    /// motif's checks.
+    pub(crate) rejected: Vec<Rejected>,
+}
+
 /// Runs `motif import`.
 pub(crate) fn run(args: &Args) -> Result<(), ImportError> {
-    let output_dir = match (&args.output_dir, args.dry_run) {
-        (Some(dir), _) => Some(dir.clone()),
-        (None, false) => Some(default_output_dir().ok_or(ImportError::NoConfigHome)?),
-        (None, true) => None,
+    let output_dir = if args.dry_run {
+        None
+    } else {
+        let dir = args.output_dir.clone().or_else(default_output_dir);
+        Some(dir.ok_or(ImportError::NoConfigHome)?)
+    };
+    let request = Request {
+        options: Options {
+            name: args.name.clone(),
+            slug: args.slug.clone(),
+            semantic: args.semantic.into(),
+        },
+        wallpapers: args.wallpapers.clone().unwrap_or(Wallpapers::None),
+        main_wallpaper: args.wallpaper.clone(),
+        output_dir,
+        overwrite: if args.force {
+            Overwrite::Allow
+        } else {
+            Overwrite::Never
+        },
+        ports: !args.no_ports,
     };
 
     let located = locate::locate(&args.theme)?;
     let loaded = located.load()?;
-    let options = Options {
-        name: args.name.clone(),
-        slug: args.slug.clone(),
-        semantic: args.semantic.into(),
-    };
-    let mut palette =
-        Palette::from_theme(&loaded.theme, &options).map_err(|error| ImportError::Slug {
-            name: options
-                .name
-                .clone()
-                .unwrap_or_else(|| loaded.theme.name.clone()),
-            error,
-        })?;
+    let outcome = import(&located, &loaded, &request)?;
 
-    let chosen = match &args.wallpapers {
-        Some(which) => choose_wallpapers(&located, which)?,
-        None => Vec::new(),
-    };
-    let slug = palette.meta.slug.clone();
-    palette.meta.wallpaper = main_wallpaper(&chosen, args.wallpaper.as_deref())?
-        .map(|image| format!("{slug}/{}", image.name));
-
-    let report = palette.validate();
-    if !report.is_valid() {
-        return Err(ImportError::Invalid {
-            path: located.name(located.dir()),
-            problems: report.problems,
-        });
-    }
-    let json = palette.to_json();
-    let Some(dir) = output_dir else {
-        print(&json)?;
+    let Some(written) = &outcome.saved else {
+        print(&outcome.json)?;
         if !args.output.quiet {
-            located.warn_skipped();
-            findings(args, &loaded.warnings, &report.warnings, &palette);
+            report(args, &located, &loaded, &outcome);
         }
         return Ok(());
     };
-    let overwrite = if args.force {
-        Overwrite::Allow
-    } else {
-        Overwrite::Never
-    };
-    let file_name = format!("{slug}.json");
-
-    // Check the palette before copying wallpapers, so that a refused import
-    // leaves nothing behind.
-    if !dir.is_dir() {
-        return Err(ImportError::Write(WriteError::NotAFolder { path: dir }));
-    }
-    let palette_path = dir.join(&file_name);
-    if overwrite == Overwrite::Never && palette_path.symlink_metadata().is_ok() {
-        return Err(ImportError::Exists { path: palette_path });
-    }
-    let copied = if chosen.is_empty() {
-        None
-    } else {
-        let folder = pictures_dir()
-            .ok_or(ImportError::NoPictures)?
-            .join("wallpapers")
-            .join(slug.as_str());
-        let images: Vec<&Image> = chosen.iter().collect();
-        wallpaper::install(&images, &folder, overwrite)?;
-        Some((images.len(), folder))
-    };
-
-    let written = store::write_atomic(&dir, &file_name, json.as_bytes(), overwrite).map_err(
-        |err| match err {
-            WriteError::Exists { path } => ImportError::Exists { path },
-            other => ImportError::Write(other),
-        },
-    )?;
-
     if !args.output.quiet {
         let message = if args.output_dir.is_none() {
             format!(
@@ -300,8 +307,8 @@ pub(crate) fn run(args: &Args) -> Result<(), ImportError> {
             format!("motif: saved {}", written.display())
         };
         crate::diagnostic(&message);
-        if let Some((count, folder)) = copied {
-            let noun = if count == 1 {
+        if let Some((count, folder)) = &outcome.copied {
+            let noun = if *count == 1 {
                 "wallpaper"
             } else {
                 "wallpapers"
@@ -311,25 +318,102 @@ pub(crate) fn run(args: &Args) -> Result<(), ImportError> {
                 folder.display()
             ));
         }
-        located.warn_skipped();
-        findings(args, &loaded.warnings, &report.warnings, &palette);
+        report(args, &located, &loaded, &outcome);
     }
     Ok(())
 }
 
-/// Returns the wallpapers --wallpapers chooses, in name order. Choosing all
-/// leaves out the files that fail motif's checks with a warning; naming one
-/// of them is an error.
-fn choose_wallpapers(located: &Located, which: &Wallpapers) -> Result<Vec<Image>, ImportError> {
+/// Builds the palette `request` asks for from a theme and saves it with
+/// the chosen wallpapers. Nothing is printed, so that the browser can
+/// import through the same path as the command.
+///
+/// Every check runs before anything is written, so that a refused import
+/// leaves nothing behind.
+pub(crate) fn import(
+    located: &Located,
+    loaded: &Loaded,
+    request: &Request,
+) -> Result<Outcome, ImportError> {
+    let options = &request.options;
+    let mut palette =
+        Palette::from_theme(&loaded.theme, options).map_err(|error| ImportError::Slug {
+            name: options
+                .name
+                .clone()
+                .unwrap_or_else(|| loaded.theme.name.clone()),
+            error,
+        })?;
+    let matched = Registry::builtin().find(&loaded.theme);
+    if let Some(m) = matched.filter(|_| request.ports) {
+        m.variant.apply(&mut palette);
+    }
+
+    let (chosen, rejected) = choose_wallpapers(located, &request.wallpapers)?;
+    let slug = palette.meta.slug.clone();
+    palette.meta.wallpaper = main_wallpaper(&chosen, request.main_wallpaper.as_deref())?
+        .map(|image| format!("{slug}/{}", image.name));
+
+    let report = palette.validate();
+    if !report.is_valid() {
+        return Err(ImportError::Invalid {
+            path: located.name(located.dir()),
+            problems: report.problems,
+        });
+    }
+    let json = palette.to_json();
+    let mut outcome = Outcome {
+        palette,
+        matched,
+        json,
+        contrast: report.warnings,
+        saved: None,
+        copied: None,
+        rejected,
+    };
+    let Some(dir) = &request.output_dir else {
+        return Ok(outcome);
+    };
+    let overwrite = request.overwrite;
+    let file_name = format!("{slug}.json");
+
+    if !dir.is_dir() {
+        return Err(ImportError::Write(WriteError::NotAFolder {
+            path: dir.clone(),
+        }));
+    }
+    let palette_path = dir.join(&file_name);
+    if overwrite == Overwrite::Never && palette_path.symlink_metadata().is_ok() {
+        return Err(ImportError::Exists { path: palette_path });
+    }
+    if !chosen.is_empty() {
+        let folder = wallpaper_dir(&slug).ok_or(ImportError::NoPictures)?;
+        let images: Vec<&Image> = chosen.iter().collect();
+        wallpaper::install(&images, &folder, overwrite)?;
+        outcome.copied = Some((images.len(), folder));
+    }
+
+    let written = store::write_atomic(dir, &file_name, outcome.json.as_bytes(), overwrite)
+        .map_err(|err| match err {
+            WriteError::Exists { path } => ImportError::Exists { path },
+            other => ImportError::Write(other),
+        })?;
+    outcome.saved = Some(written);
+    Ok(outcome)
+}
+
+/// Returns the wallpapers `which` chooses, in name order, and the files
+/// that choosing all leaves out because they fail motif's checks. Naming one
+/// of those is an error.
+fn choose_wallpapers(
+    located: &Located,
+    which: &Wallpapers,
+) -> Result<(Vec<Image>, Vec<Rejected>), ImportError> {
     if *which == Wallpapers::None {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), Vec::new()));
     }
     let scan = located.wallpapers()?;
     let Wallpapers::Named(names) = which else {
-        for rejected in &scan.rejected {
-            crate::warning(&format_args!("not copying {rejected}"));
-        }
-        return Ok(scan.images);
+        return Ok((scan.images, scan.rejected));
     };
     let mut chosen: Vec<Image> = Vec::new();
     for name in names {
@@ -350,7 +434,7 @@ fn choose_wallpapers(located: &Located, which: &Wallpapers) -> Result<Vec<Image>
         }
     }
     chosen.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(chosen)
+    Ok((chosen, Vec::new()))
 }
 
 /// Returns the wallpaper --wallpaper names among those chosen, or the first.
@@ -379,26 +463,36 @@ fn matches_name(image: &Image, name: &str) -> bool {
             .is_some_and(|stem| stem == name)
 }
 
-/// Returns `$XDG_PICTURES_DIR`, or `~/Pictures` when it is unset or not
-/// absolute. The dotfiles' theme switcher looks for wallpapers in
-/// `~/Pictures/wallpapers`.
-fn pictures_dir() -> Option<PathBuf> {
+/// Returns the folder the wallpapers of the palette `slug` are copied
+/// into: `wallpapers/SLUG` in `$XDG_PICTURES_DIR`, or in `~/Pictures` when it
+/// is unset or not absolute. The dotfiles' theme switcher looks for
+/// wallpapers in `~/Pictures/wallpapers`.
+pub(crate) fn wallpaper_dir(slug: &Slug) -> Option<PathBuf> {
     let absolute = |var| {
         env::var_os(var)
             .map(PathBuf::from)
             .filter(|p| p.is_absolute())
     };
-    absolute("XDG_PICTURES_DIR").or_else(|| absolute("HOME").map(|home| home.join("Pictures")))
+    let pictures = absolute("XDG_PICTURES_DIR")
+        .or_else(|| absolute("HOME").map(|home| home.join("Pictures")))?;
+    Some(pictures.join("wallpapers").join(slug.as_str()))
 }
 
-/// Prints what a successful import found: each problem in the theme file,
-/// then the pairs below WCAG contrast, listed with --verbose and otherwise
-/// counted on one line.
-fn findings(args: &Args, skipped: &[Warning], contrast: &[ContrastWarning], palette: &Palette) {
-    for warning in skipped {
+/// Prints what a successful import found: the files of a fetched theme
+/// and the wallpapers left out, each problem in the theme file, then the
+/// pairs below WCAG contrast, listed with --verbose and otherwise counted on
+/// one line.
+fn report(args: &Args, located: &Located, loaded: &Loaded, outcome: &Outcome) {
+    located.warn_skipped();
+    for rejected in &outcome.rejected {
+        crate::warning(&format_args!("not copying {rejected}"));
+    }
+    for warning in &loaded.warnings {
         crate::warning(warning);
     }
-    let slug = &palette.meta.slug;
+    ports(args, outcome.matched.as_ref(), loaded);
+    let contrast = &outcome.contrast;
+    let slug = &outcome.palette.meta.slug;
     if args.output.verbose {
         for warning in contrast {
             crate::warning(&format_args!("{slug}: {warning}"));
@@ -416,10 +510,75 @@ fn findings(args: &Args, skipped: &[Warning], contrast: &[ContrastWarning], pale
     }
 }
 
+/// Prints what the registry says about the theme. With --verbose, each line
+/// starts with `motif: registry:` and names the variant the theme was
+/// recognized as, each port and what provides it, and a neovim.lua that
+/// names another colorscheme; otherwise one note names the programs that
+/// get a port.
+fn ports(args: &Args, matched: Option<&Match<'_>>, loaded: &Loaded) {
+    let Some(m) = matched else {
+        if args.output.verbose {
+            crate::diagnostic(
+                "motif: registry: the theme is not listed; the palette names motif's generated themes",
+            );
+        }
+        return;
+    };
+    let variant = m.variant;
+    let kinds: Vec<&str> = variant.ports.iter().map(|p| p.kind.as_str()).collect();
+    if !args.output.verbose {
+        if !args.no_ports {
+            crate::diagnostic(&format!(
+                "motif: note: {} is in the registry, so the palette names its own themes for {}; --verbose lists what provides them",
+                variant.name,
+                and_list(&kinds)
+            ));
+        }
+        return;
+    }
+    crate::diagnostic(&format!(
+        "motif: registry: recognized {} by {}",
+        variant.name, m.rule
+    ));
+    if args.no_ports {
+        crate::diagnostic("motif: registry: --no-ports keeps motif's generated themes");
+        return;
+    }
+    for port in &variant.ports {
+        crate::diagnostic(&format!(
+            "motif: registry: {} {}, from {}",
+            port.kind, port.name, port.install
+        ));
+    }
+    let own = loaded
+        .theme
+        .assets
+        .neovim
+        .as_ref()
+        .and_then(|spec| spec.colorscheme.as_deref());
+    if let (Some(own), Some(port)) = (own, variant.port(PortKind::Nvim))
+        && own != port.name
+    {
+        crate::diagnostic(&format!(
+            "motif: registry: the theme's neovim.lua names {own}; the registry's {} is used instead",
+            port.name
+        ));
+    }
+}
+
+/// Joins words as "a, b and c".
+fn and_list(words: &[&str]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
 /// Returns `$XDG_CONFIG_HOME/matugen/palettes`, or `~/.config/matugen/palettes`
 /// when `XDG_CONFIG_HOME` is unset or not absolute, as the XDG Base Directory
 /// specification requires.
-fn default_output_dir() -> Option<PathBuf> {
+pub(crate) fn default_output_dir() -> Option<PathBuf> {
     let absolute = |var| {
         env::var_os(var)
             .map(PathBuf::from)
@@ -481,6 +640,14 @@ mod tests {
         );
         assert!(parse_wallpapers("a,,b").is_err());
         assert!(parse_wallpapers("").is_err());
+    }
+
+    #[test]
+    fn joins_lists_in_prose() {
+        assert_eq!(and_list(&[]), "");
+        assert_eq!(and_list(&["nvim"]), "nvim");
+        assert_eq!(and_list(&["nvim", "zed"]), "nvim and zed");
+        assert_eq!(and_list(&["nvim", "zed", "gtk"]), "nvim, zed and gtk");
     }
 
     #[test]

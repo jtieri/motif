@@ -1,16 +1,21 @@
 //! A theme's wallpapers: the images in its `backgrounds` folder.
 //!
-//! Only JPEG and PNG images are offered, the formats the dotfiles' wallpaper
-//! picker lists. Each is checked before it is offered or copied: its size,
-//! that its header is valid for the format its extension names, and that its
-//! dimensions are within [`MAX_SIDE`] and [`MAX_PIXELS`], so that a small
-//! file cannot claim an image too large to decode. Images are never decoded
-//! or re-encoded; the original bytes are copied.
+//! Only JPEG, PNG and WebP images are offered. Each is checked before it is
+//! offered: its size, that its header is valid for the format its extension
+//! names, and that its dimensions are within [`MAX_SIDE`] and
+//! [`MAX_PIXELS`], so that a small file cannot claim an image too large to
+//! decode. Before an image is copied it is also decoded in full, within
+//! limits, by a decoder written in Rust, so that a damaged or malicious file
+//! is refused before any other program reads it. The decoded pixels are
+//! thrown away and the original bytes are copied.
 
 use std::fmt;
 use std::fs;
-use std::io;
+use std::hash::{BuildHasher, RandomState};
+use std::io::{self, Cursor};
 use std::path::{Path, PathBuf};
+
+use image::{ImageFormat, ImageReader};
 
 use crate::file::{self, ReadError};
 use crate::store::{self, Overwrite, WriteError};
@@ -25,6 +30,10 @@ pub const MAX_SIDE: u32 = 16_384;
 /// The most pixels accepted, enough for a 16K by 8K image.
 pub const MAX_PIXELS: u64 = 16_384 * 8_192;
 
+/// The most memory decoding one image may take, in bytes: enough for the
+/// largest image [`MAX_PIXELS`] allows at 16 bits per channel with alpha.
+pub const MAX_DECODE_BYTES: u64 = MAX_PIXELS * 8;
+
 /// The most files looked at in a `backgrounds` folder.
 pub const MAX_FILES: usize = 500;
 
@@ -38,6 +47,8 @@ pub enum Format {
     Jpeg,
     /// PNG, as `.png`.
     Png,
+    /// WebP, as `.webp`.
+    Webp,
 }
 
 impl Format {
@@ -47,16 +58,26 @@ impl Format {
         match extension.to_ascii_lowercase().as_str() {
             "jpg" | "jpeg" => Some(Self::Jpeg),
             "png" => Some(Self::Png),
+            "webp" => Some(Self::Webp),
             _ => None,
         }
     }
 
-    /// Returns `"jpeg"` or `"png"`.
+    /// Returns `"jpeg"`, `"png"` or `"webp"`.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Jpeg => "jpeg",
             Self::Png => "png",
+            Self::Webp => "webp",
+        }
+    }
+
+    const fn image_format(self) -> ImageFormat {
+        match self {
+            Self::Jpeg => ImageFormat::Jpeg,
+            Self::Png => ImageFormat::Png,
+            Self::Webp => ImageFormat::WebP,
         }
     }
 }
@@ -103,7 +124,7 @@ impl fmt::Display for Rejected {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Reason {
-    /// The extension is not one the wallpaper picker lists.
+    /// The extension is not one of an accepted format.
     Extension(String),
     /// The name has characters that do not print safely, or is not UTF-8.
     Name,
@@ -117,6 +138,14 @@ pub enum Reason {
     LfsPointer,
     /// The header is not a valid header of the format the extension names.
     Corrupt(Format),
+    /// The image cannot be decoded: its data is damaged, or decoding it
+    /// would take more than [`MAX_DECODE_BYTES`].
+    Undecodable {
+        /// The format.
+        format: Format,
+        /// The decoder's message.
+        message: String,
+    },
     /// The image is larger than [`MAX_SIDE`] or [`MAX_PIXELS`].
     Dimensions {
         /// The width the header claims.
@@ -134,7 +163,7 @@ impl fmt::Display for Reason {
             Self::Extension(ext) if ext.is_empty() => f.write_str("has no image extension"),
             Self::Extension(ext) => write!(
                 f,
-                "{ext} images are not listed by the wallpaper picker, which takes jpg, jpeg and png"
+                "{ext} images are not accepted; motif takes jpg, jpeg, png and webp"
             ),
             Self::Name => f.write_str("has a name that does not print safely"),
             Self::Symlink => f.write_str("is a symbolic link"),
@@ -144,6 +173,9 @@ impl fmt::Display for Reason {
                 f.write_str("is stored with Git LFS, which motif does not download")
             }
             Self::Corrupt(format) => write!(f, "is not a valid {format} image"),
+            Self::Undecodable { format, message } => {
+                write!(f, "is a damaged {format} image: {message}")
+            }
             Self::Dimensions { width, height } => write!(
                 f,
                 "claims {width}x{height} pixels, more than motif accepts ({MAX_SIDE} a side, {MAX_PIXELS} in all)"
@@ -186,6 +218,20 @@ pub enum WallpaperError {
     TooManyFiles {
         /// The folder.
         path: PathBuf,
+    },
+    /// An image failed the full decode that runs before it is copied.
+    #[error("{name} {reason}")]
+    Undecodable {
+        /// The image.
+        name: String,
+        /// Why it cannot be decoded.
+        reason: Reason,
+    },
+    /// An image changed between being decoded and being copied.
+    #[error("{name} changed while it was being copied")]
+    Modified {
+        /// The image.
+        name: String,
     },
     /// An image changed after it was checked and no longer passes.
     #[error("{name} {reason}")]
@@ -329,6 +375,7 @@ pub fn check(format: Format, bytes: &[u8]) -> Result<(u32, u32), Reason> {
     let (width, height) = match format {
         Format::Png => png_size(bytes),
         Format::Jpeg => jpeg_size(bytes),
+        Format::Webp => webp_size(bytes),
     }
     .ok_or(Reason::Corrupt(format))?;
     let too_large = width == 0
@@ -387,6 +434,50 @@ fn jpeg_size(bytes: &[u8]) -> Option<(u64, u64)> {
     ))
 }
 
+/// Reads a WebP's dimensions from its first chunk, which is `VP8 `, `VP8L`
+/// or `VP8X`.
+fn webp_size(bytes: &[u8]) -> Option<(u64, u64)> {
+    if imagesize::image_type(bytes).ok()? != imagesize::ImageType::Webp {
+        return None;
+    }
+    let size = imagesize::blob_size(bytes).ok()?;
+    Some((
+        u64::try_from(size.width).ok()?,
+        u64::try_from(size.height).ok()?,
+    ))
+}
+
+/// Decodes an image in full and checks that it has the dimensions its
+/// header gave. The pixels are not kept.
+///
+/// The decoders are the [`image`] crate's, written in Rust, and run with
+/// limits of [`MAX_SIDE`] on each side and [`MAX_DECODE_BYTES`] of memory.
+/// Run [`check`] first: it refuses an image that is too large from its
+/// header alone.
+///
+/// # Errors
+///
+/// Returns [`Reason::Undecodable`] if the data is damaged or the limits are
+/// reached, and [`Reason::Corrupt`] if the decoded image is not the size its
+/// header claims.
+pub fn decode(format: Format, bytes: &[u8], (width, height): (u32, u32)) -> Result<(), Reason> {
+    let undecodable = |err: image::ImageError| Reason::Undecodable {
+        format,
+        message: err.to_string(),
+    };
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_SIDE);
+    limits.max_image_height = Some(MAX_SIDE);
+    limits.max_alloc = Some(MAX_DECODE_BYTES);
+    let mut reader = ImageReader::with_format(Cursor::new(bytes), format.image_format());
+    reader.limits(limits);
+    let image = reader.decode().map_err(undecodable)?;
+    if (image.width(), image.height()) != (width, height) {
+        return Err(Reason::Corrupt(format));
+    }
+    Ok(())
+}
+
 /// Computes the CRC-32 PNG uses.
 fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = !0_u32;
@@ -403,15 +494,17 @@ fn crc32(bytes: &[u8]) -> u32 {
 /// Copies `images` into the folder `dest`, creating it, and returns the
 /// paths written.
 ///
-/// Each file is read and checked again, and the bytes checked are the bytes
-/// written, atomically. With [`Overwrite::Never`] nothing is written if any
-/// image exists already.
+/// Every image is read, checked again and [decoded](decode) before any is
+/// written, so that one bad image leaves nothing behind. Each is then read
+/// once more and written atomically, if its bytes are still the ones
+/// decoded. With [`Overwrite::Never`] nothing is written if any image exists
+/// already.
 ///
 /// # Errors
 ///
 /// Returns a [`WallpaperError`] if an image exists and `overwrite` is
-/// [`Overwrite::Never`], if an image no longer passes its checks, or if a
-/// write fails.
+/// [`Overwrite::Never`], if an image no longer passes its checks or cannot be
+/// decoded, if it changes while being copied, or if a write fails.
 pub fn install(
     images: &[&Image],
     dest: &Path,
@@ -425,20 +518,34 @@ pub fn install(
             }
         }
     }
+
+    // Only one image is held in memory at a time, so the bytes decoded are
+    // remembered by a hash with a key chosen at random, which a file cannot
+    // be crafted to collide with.
+    let hasher = RandomState::new();
+    let mut decoded = Vec::with_capacity(images.len());
+    for image in images {
+        let bytes = reread(image)?;
+        decode(image.format, &bytes, (image.width, image.height)).map_err(|reason| {
+            WallpaperError::Undecodable {
+                name: image.name.clone(),
+                reason,
+            }
+        })?;
+        decoded.push(hasher.hash_one(&bytes));
+    }
+
     fs::create_dir_all(dest).map_err(|source| WallpaperError::CreateDir {
         path: dest.to_owned(),
         source,
     })?;
     let mut written = Vec::with_capacity(images.len());
-    for image in images {
-        let changed = |reason| WallpaperError::Changed {
-            name: image.name.clone(),
-            reason,
-        };
-        let (bytes, format, width, height) =
-            read_checked(&image.name, &image.path).map_err(changed)?;
-        if (format, width, height) != (image.format, image.width, image.height) {
-            return Err(changed(Reason::Corrupt(format)));
+    for (image, hash) in images.iter().zip(decoded) {
+        let bytes = reread(image)?;
+        if hasher.hash_one(&bytes) != hash {
+            return Err(WallpaperError::Modified {
+                name: image.name.clone(),
+            });
         }
         let path =
             store::write_atomic(dest, &image.name, &bytes, overwrite).map_err(|err| match err {
@@ -448,6 +555,20 @@ pub fn install(
         written.push(path);
     }
     Ok(written)
+}
+
+/// Reads an image again and checks that it still passes the checks it
+/// passed when it was listed.
+fn reread(image: &Image) -> Result<Vec<u8>, WallpaperError> {
+    let changed = |reason| WallpaperError::Changed {
+        name: image.name.clone(),
+        reason,
+    };
+    let (bytes, format, width, height) = read_checked(&image.name, &image.path).map_err(changed)?;
+    if (format, width, height) != (image.format, image.width, image.height) {
+        return Err(changed(Reason::Corrupt(format)));
+    }
+    Ok(bytes)
 }
 
 /// Replaces characters that could rewrite a terminal line.
@@ -485,6 +606,99 @@ pub(crate) mod tests {
         bytes.extend_from_slice(&width.to_be_bytes());
         bytes.extend_from_slice(&[3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, 0xff, 0xd9]);
         bytes
+    }
+
+    /// Real images, 64x36, 48x27, 40x24 and 40x24 pixels.
+    pub(crate) const PNG: &[u8] = include_bytes!("../tests/fixtures/wallpapers/city.png");
+    pub(crate) const JPEG: &[u8] = include_bytes!("../tests/fixtures/wallpapers/dusk.jpg");
+    pub(crate) const WEBP_LOSSLESS: &[u8] =
+        include_bytes!("../tests/fixtures/wallpapers/leaf.webp");
+    pub(crate) const WEBP_LOSSY: &[u8] = include_bytes!("../tests/fixtures/wallpapers/mist.webp");
+
+    /// Returns the header of an extended WebP claiming the given size.
+    fn webp_header(width: u32, height: u32) -> Vec<u8> {
+        let mut bytes = b"RIFF".to_vec();
+        bytes.extend_from_slice(&22_u32.to_le_bytes());
+        bytes.extend_from_slice(b"WEBPVP8X");
+        bytes.extend_from_slice(&10_u32.to_le_bytes());
+        bytes.extend_from_slice(&[0; 4]);
+        bytes.extend_from_slice(&(width - 1).to_le_bytes()[..3]);
+        bytes.extend_from_slice(&(height - 1).to_le_bytes()[..3]);
+        bytes
+    }
+
+    /// Checks and decodes an image as install does.
+    fn check_and_decode(format: Format, bytes: &[u8]) -> Result<(u32, u32), Reason> {
+        let size = check(format, bytes)?;
+        decode(format, bytes, size)?;
+        Ok(size)
+    }
+
+    #[test]
+    fn decodes_valid_images() {
+        assert_eq!(check_and_decode(Format::Png, PNG), Ok((64, 36)));
+        assert_eq!(check_and_decode(Format::Jpeg, JPEG), Ok((48, 27)));
+        assert_eq!(check_and_decode(Format::Webp, WEBP_LOSSLESS), Ok((40, 24)));
+        assert_eq!(check_and_decode(Format::Webp, WEBP_LOSSY), Ok((40, 24)));
+    }
+
+    #[test]
+    fn refuses_damaged_data_behind_a_valid_header() {
+        let undecodable = |format, bytes: &[u8]| {
+            matches!(
+                check_and_decode(format, bytes),
+                Err(Reason::Undecodable { format: f, .. }) if f == format
+            )
+        };
+        // Headers alone pass the cheap check but have no image data.
+        assert!(check(Format::Png, &png(64, 36)).is_ok());
+        assert!(undecodable(Format::Png, &png(64, 36)));
+        assert!(check(Format::Jpeg, &jpeg(48, 27)).is_ok());
+        assert!(undecodable(Format::Jpeg, &jpeg(48, 27)));
+
+        assert!(check(Format::Webp, &webp_header(64, 36)).is_ok());
+        assert!(undecodable(Format::Webp, &webp_header(64, 36)));
+
+        // A cut-off image keeps its header. The JPEG decoder fills in a
+        // truncated scan, as most viewers do, so only the others fail.
+        for (format, valid) in [
+            (Format::Png, PNG),
+            (Format::Webp, WEBP_LOSSLESS),
+            (Format::Webp, WEBP_LOSSY),
+        ] {
+            let truncated = &valid[..valid.len() * 3 / 4];
+            assert_eq!(check(format, truncated), check(format, valid), "{format}");
+            assert!(undecodable(format, truncated), "{format}");
+        }
+        let truncated = &JPEG[..JPEG.len() * 3 / 4];
+        assert_eq!(check_and_decode(Format::Jpeg, truncated), Ok((48, 27)));
+    }
+
+    #[test]
+    fn refuses_a_webp_claiming_huge_dimensions() {
+        assert_eq!(
+            check(Format::Webp, &webp_header(1920, 1080)),
+            Ok((1920, 1080))
+        );
+        assert!(matches!(
+            check(Format::Webp, &webp_header(100_000, 100_000)),
+            Err(Reason::Dimensions {
+                width: 100_000,
+                height: 100_000
+            })
+        ));
+        // A size the header check allows still fails to decode without data,
+        // and fails quickly, before memory for its pixels is taken.
+        let start = std::time::Instant::now();
+        assert!(matches!(
+            check_and_decode(Format::Webp, &webp_header(16_000, 8_000)),
+            Err(Reason::Undecodable { .. })
+        ));
+        assert!(start.elapsed() < std::time::Duration::from_secs(5));
+        assert_eq!(
+            check(Format::Webp, &png(10, 10)),
+            Err(Reason::Corrupt(Format::Webp))
+        );
     }
 
     #[test]
@@ -553,20 +767,25 @@ pub(crate) mod tests {
         fs::write(bg.join("1-a.jpg"), jpeg(800, 600)).unwrap();
         fs::write(bg.join("3.webp"), b"RIFF").unwrap();
         fs::write(bg.join("4.jpeg"), b"not a jpeg").unwrap();
+        fs::write(bg.join("6.webp"), WEBP_LOSSLESS).unwrap();
+        fs::write(bg.join("7.gif"), b"GIF89a").unwrap();
         fs::write(bg.join(".gitkeep"), b"").unwrap();
         fs::write(bg.join("bad\nname.png"), png(1, 1)).unwrap();
         std::os::unix::fs::symlink("/etc/passwd", bg.join("5.png")).unwrap();
         let scan = scan(dir).unwrap();
         let names: Vec<&str> = scan.images.iter().map(|i| i.name.as_str()).collect();
-        assert_eq!(names, ["1-a.jpg", "2-b.PNG"]);
+        assert_eq!(names, ["1-a.jpg", "2-b.PNG", "6.webp"]);
         assert_eq!(scan.images[1].width, 640);
+        assert_eq!(scan.images[2].format, Format::Webp);
+        assert_eq!((scan.images[2].width, scan.images[2].height), (40, 24));
         let rejected: Vec<String> = scan.rejected.iter().map(ToString::to_string).collect();
         assert_eq!(
             rejected,
             [
-                "3.webp: webp images are not listed by the wallpaper picker, which takes jpg, jpeg and png",
+                "3.webp: is not a valid webp image",
                 "4.jpeg: is not a valid jpeg image",
                 "5.png: is a symbolic link",
+                "7.gif: gif images are not accepted; motif takes jpg, jpeg, png and webp",
                 "bad?name.png: has a name that does not print safely",
             ]
         );
@@ -588,7 +807,7 @@ pub(crate) mod tests {
         let tmp = TempDir::new().unwrap();
         let bg = tmp.path().join("theme").join(FOLDER);
         fs::create_dir_all(&bg).unwrap();
-        let mut original = png(10, 10);
+        let mut original = PNG.to_vec();
         original.extend_from_slice(b"trailing data is kept");
         fs::write(bg.join("a.png"), &original).unwrap();
         let scan = scan(&tmp.path().join("theme")).unwrap();
@@ -610,5 +829,47 @@ pub(crate) mod tests {
             Err(WallpaperError::Changed { .. })
         ));
         assert_eq!(fs::read(dest.join("a.png")).unwrap(), original);
+    }
+
+    #[test]
+    fn installs_webp_images() {
+        let tmp = TempDir::new().unwrap();
+        let bg = tmp.path().join("theme").join(FOLDER);
+        fs::create_dir_all(&bg).unwrap();
+        fs::write(bg.join("leaf.webp"), WEBP_LOSSLESS).unwrap();
+        fs::write(bg.join("mist.WEBP"), WEBP_LOSSY).unwrap();
+        let scan = scan(&tmp.path().join("theme")).unwrap();
+        assert_eq!(scan.rejected, []);
+        let images: Vec<&Image> = scan.images.iter().collect();
+        let dest = tmp.path().join("wallpapers").join("slug");
+        install(&images, &dest, Overwrite::Never).unwrap();
+        assert_eq!(fs::read(dest.join("leaf.webp")).unwrap(), WEBP_LOSSLESS);
+        assert_eq!(fs::read(dest.join("mist.WEBP")).unwrap(), WEBP_LOSSY);
+    }
+
+    #[test]
+    fn installs_nothing_when_an_image_does_not_decode() {
+        let tmp = TempDir::new().unwrap();
+        let bg = tmp.path().join("theme").join(FOLDER);
+        fs::create_dir_all(&bg).unwrap();
+        fs::write(bg.join("1-good.png"), PNG).unwrap();
+        fs::write(bg.join("2-good.jpg"), JPEG).unwrap();
+        // A valid header with nothing behind it is offered, but not copied.
+        fs::write(bg.join("3-empty.png"), png(64, 36)).unwrap();
+        let scan = scan(&tmp.path().join("theme")).unwrap();
+        assert_eq!(scan.images.len(), 3);
+        let images: Vec<&Image> = scan.images.iter().collect();
+        let dest = tmp.path().join("wallpapers").join("slug");
+        let err = install(&images, &dest, Overwrite::Never).unwrap_err();
+        assert!(matches!(
+            &err,
+            WallpaperError::Undecodable { name, reason: Reason::Undecodable { format: Format::Png, .. } }
+                if name == "3-empty.png"
+        ));
+        assert!(
+            err.to_string()
+                .starts_with("3-empty.png is a damaged png image: ")
+        );
+        assert!(!dest.exists());
     }
 }

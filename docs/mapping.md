@@ -31,19 +31,75 @@ The model's names follow Omarchy's: the background tiers are `base`, `dark`,
 | Key | Value | Why |
 |-----|-------|-----|
 | `name` | `--name`, else the theme's name | Omarchy themes are named after their folder as Omarchy names them, so `omarchy-tokyo-night-theme` becomes `Tokyo Night`. |
-| `slug` | `--slug`, else the name lowercased with every run of other characters turned into one hyphen | A slug names a file and is passed to shell scripts, so it is limited to `a-z`, `0-9` and `-`, starts with a letter or digit, is at most 64 characters and is never `wallpaper-derived`. |
+| `slug` | `--slug`, else the name with Latin accents folded to their base letters (`Rosé` to `rose`, `ß` to `ss`), lowercased, with every run of other characters turned into one hyphen | A slug names a file and is passed to shell scripts, so it is limited to `a-z`, `0-9` and `-`, starts with a letter or digit, is at most 64 characters and is never `wallpaper-derived`. |
 | `mode` | The theme's mode | Each source decides it; Omarchy's rules are ported exactly. |
 | `source_color` | The theme's accent | theme-apply seeds matugen with it. It is the same color as `primary`. |
-| `scheme_names` | The fallbacks `derive-palette.py` uses | An imported theme has no Neovim, Zed or GTK theme of its own yet, so it uses the ones rendered from the palette: `dotfiles-base16`, `Dotfiles`, `adw-gtk3-dark` or `adw-gtk3`, `Papirus-Dark` or `Papirus-Light`, `capitaine-cursors` or `capitaine-cursors-light`, and `Catppuccin Mocha` for JetBrains, as derived palettes have. `papirus_folder_color` is the accent's hex, which recolors a custom Papirus folder. A later release names a theme's official ports when it knows them. |
+| `scheme_names` | The ports of a theme in the registry, else the fallbacks `derive-palette.py` uses | A theme the registry recognizes names its own Neovim, Zed, GTK, Obsidian and JetBrains themes and the rest it has, as described under "Ports from the registry". Anything else uses the themes rendered from the palette: `dotfiles-base16`, `Dotfiles`, `adw-gtk3-dark` or `adw-gtk3`, `Papirus-Dark` or `Papirus-Light`, `capitaine-cursors` or `capitaine-cursors-light`, and `Catppuccin Mocha` for JetBrains, as derived palettes have. `papirus_folder_color` is the accent's hex, which recolors a custom Papirus folder. |
 | `accents.available` | The keys of `colors` | The accent picker offers the theme's own hues by name, as it does for curated palettes. |
 | `accents.gtk_theme` | `adw-gtk3-dark` or `adw-gtk3` | The same theme for every accent; its colors come from the rendered overrides. |
 | `accents.papirus_folder_color` | `{accent_hex}` | No Papirus preset matches an arbitrary color. |
-| `source` | `kind`, `url` and `commit` of the theme | Records where a palette came from. `kind` is the format (`omarchy-colors`); `url` and `commit` are left out for a local folder. The folder's path is not recorded: palettes are synced to every machine, where a path from one of them means nothing. |
+| `source` | `kind`, `url` and `commit` of the theme | Records where a palette came from. `kind` is the format (`omarchy-colors`, `omarchy-alacritty`, `base16` or `base24`); `url` and `commit` are left out for a local folder or file. The folder's path is not recorded: palettes are synced to every machine, where a path from one of them means nothing. |
 
 `meta.wallpaper` is written only when wallpapers are imported with
 `--wallpapers`: it is `<slug>/<file>`, the image chosen with `--wallpaper` or
 else the first copied, which theme-apply resolves against
 `~/Pictures/wallpapers/`.
+
+## Ports from the registry
+
+Well-known themes have their own ports: Gruvbox has gruvbox.nvim, a Zed
+theme, a GTK theme and so on. The registry in `crates/motif-core/registry/`
+lists them, one reviewed TOML file per family, and `motif registry` prints
+it. When an imported theme is one of them, from any format, its palette
+names those ports in `meta.scheme_names` instead of the generated themes;
+`--no-ports` keeps the generated ones.
+
+A theme is recognized only by exact rules, never by its colors. The theme's
+mode must be the variant's; then, in order:
+
+1. the Omarchy repository it was fetched from, for a catalog theme whose
+   name does not say what it is;
+2. the slug of the Base16 or Base24 scheme it was read from, which is the
+   scheme's file name, or its name made into a slug when it was fetched
+   without one;
+3. its name, ignoring case, spaces and punctuation, so that the folder
+   `omarchy-rose-pine-theme` and the name `Rose Pine` compare equal.
+   Accented spellings such as `Rosé Pine` are listed as names of their own.
+
+The registry checks that no rule recognizes two variants of the same mode,
+so the order of its files never decides anything. Mode is what tells
+Omarchy's light "Rose Pine" (Dawn) from the dark main variant.
+
+| Key | Value |
+|-----|-------|
+| `nvim_colorscheme` | The variant's Neovim colorscheme. |
+| `zed_dark_theme` or `zed_light_theme` | The variant's Zed theme, in the slot for its mode. The other slot keeps `Dotfiles`, which follows the palette. |
+| `gtk_theme` | The variant's GTK theme. |
+| `jetbrains_scheme` | The variant's JetBrains color scheme. |
+| `obsidian_theme`, `obsidian_classes` | The community theme and the classes it needs, as the curated palettes set them. Left out otherwise, so Obsidian uses the dotfiles' own theme. |
+| `cursor_theme`, `gtk_icon_theme`, `papirus_folder_color` | The variant's cursor, icon theme and Papirus folder color. |
+
+A variant names only the ports that draw it. A GTK or Obsidian theme that
+draws a family's medium contrast is left out of its hard and soft variants,
+where the theme rendered from the palette is closer; a Neovim plugin that
+draws every variant of a family through its options is named for all of
+them. `meta.accents` is not changed: the accent picker offers the theme's
+own hue names, which the ports' prebuilt accent themes do not use.
+
+When a theme ships a `neovim.lua`, the registry's colorscheme is used in
+its place, so that a family gets the same ports whatever format it was
+imported from; `motif import --verbose` says when the two differ. A theme
+outside the registry keeps the generated themes, whatever its
+`neovim.lua` names, since its plugin is not installed.
+
+Every port records the GitHub repository and commit its name was checked
+at, the file that defines it, and what provides it: a Neovim plugin, a Zed
+extension or a theme built into Zed, an Obsidian community theme, a
+JetBrains plugin, an Arch package, or a build from the port's repository
+with the options it names. motif installs none of them. A test
+that runs when `MOTIF_REGISTRY_NETWORK` is set downloads each file at its
+commit and checks the name is there, and that each extension, plugin and
+package exists.
 
 ## `ansi`
 
@@ -59,7 +115,9 @@ The theme's hues under the theme's own names and in its order, such as `red`,
 for an Omarchy theme. Omarchy's `orange`, `purple` and `brown` appear only
 when the theme sets them, since Omarchy otherwise copies another hue into
 them. Colors a theme gives for one application, such as a window border, are
-left out.
+left out. A Base16 or Base24 scheme's hues are `red`, `orange`, `yellow`,
+`green`, `cyan`, `blue`, `magenta` and `brown`, as described under "Base16
+and Base24 schemes" below.
 
 A theme that names no hues gets ANSI colors 1 to 6 as `red`, `green`,
 `yellow`, `blue`, `magenta` and `cyan`.
@@ -173,8 +231,8 @@ the colors taken are then repeated.
 ## When a source leaves a color out
 
 Omarchy fills every color through its own fallbacks, so an Omarchy theme
-always has all of them. Formats that motif will read later may not, so the
-model allows a missing tier, and the mapping fills it the way
+always has all of them. Other formats may not: a Base16 scheme has no
+darker backgrounds. So the model allows a missing tier, and the mapping fills it the way
 `derive-palette.py`'s `build_base16` fills the slot it maps to:
 
 | Missing | Filled with |
@@ -190,6 +248,59 @@ model allows a missing tier, and the mapping fills it the way
 
 Mixing is per channel in sRGB and rounds half to even, as Python does, so the
 result is the same color `derive-palette.py` would produce.
+
+## Base16 and Base24 schemes
+
+A scheme is read into the model by tinted-theming's styling guidelines,
+[Base16 0.4.2](https://github.com/tinted-theming/home/blob/main/styling.md)
+and [Base24 0.1.3](https://github.com/tinted-theming/base24/blob/main/styling.md),
+which give each slot its use. The palette is then built from the model as
+for any theme.
+
+| Model | Slot | The guidelines' use |
+|-------|------|---------------------|
+| Background `base` | `base00` | Default background |
+| Background `lighter` | `base01` | Lighter background, for status bars and the current line |
+| Background `dark`, `darker` | `base10`, `base11` (Base24 only) | Darker and darkest background |
+| Selection background | `base02` | Selection background |
+| Muted | `base03` | Comments and inactive elements |
+| Foreground `dark` | `base04` | Dark foreground, for status bars |
+| Foreground `base`, cursor, selection text | `base05` | Default foreground and caret; the text of selected items |
+| Foreground `light` | `base06` | Light foreground |
+| Foreground `bright` | `base07` | Lightest foreground |
+| Accent | `base0D` | Focused workspaces, windows and tabs |
+| Hues `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `magenta`, `brown` | `base08` to `base0F` | The guidelines' color for each slot |
+
+The terminal colors follow the guidelines' ANSI column:
+
+| Color | Base16 | Base24 |
+|-------|--------|--------|
+| 0, 8, 7, 15 | `base00`, `base03`, `base05`, `base07` | the same |
+| 1, 2, 3, 4, 5, 6 | `base08`, `base0B`, `base0A`, `base0D`, `base0E`, `base0C` | the same |
+| 9, 10, 11, 12, 13, 14 | the same as 1 to 6 | `base12`, `base14`, `base13`, `base16`, `base17`, `base15` |
+
+Base16 has no bright hues, so its bright colors repeat the normal ones, as
+tinted-theming's own terminal themes do.
+
+The hues are named rather than kept as `base08` and so on, so that the
+accent picker offers `red` and `blue` and the status colors find the
+theme's red, yellow and green by name. `base0D` is the accent because the
+guidelines give it to the focused element, the role `primary` plays on the
+desktop.
+
+The mode is the scheme's `variant` when it is `dark` or `light`. A scheme
+without one, or with another value, is light when `base00` has a higher
+relative luminance than `base05`, and dark otherwise; another value is also
+reported as a warning.
+
+The name is the scheme's `name`, or `scheme` in the legacy format. The
+scheme's own `slug` is not used: the palette's slug is made from the name as
+for any theme, so `Rosé Pine` becomes `rose-pine` unless `--slug` is given.
+
+A file in the legacy format lists its colors at the top level instead of
+under `palette`. A scheme without a `system` is Base24 when it sets any of
+`base10` to `base17`. Colors may be written with or without `#` and in
+either case, and keys are matched ignoring case.
 
 ## Validation
 

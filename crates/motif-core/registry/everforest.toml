@@ -1,0 +1,85 @@
+# Everforest: https://github.com/sainnhe/everforest
+#
+# The Neovim colorscheme reads the dark or light mode from 'background' and
+# the contrast from g:everforest_background. Omarchy's built-in "Everforest"
+# is Dark Medium.
+
+family = "Everforest"
+
+[ports.nvim]
+repo = "sainnhe/everforest"
+commit = "85a86eb62409e3ec88713bff3d1b9d7374e112e4"
+file = "colors/{name}.vim"
+
+[ports.zed]
+repo = "albertsko/zed-everforest"
+commit = "7d313cfe719a7b39e7cd273d5d92dd7f4f1cbb97"
+file = "themes/everforest-regular.json"
+install = { zed = "everforest" }
+
+# The repository is archived. Its install.sh names themes Everforest plus a
+# color variant, drawn at the medium contrast.
+[ports.gtk]
+repo = "Fausto-Korpsvart/Everforest-GTK-Theme"
+commit = "9b8be4d6648ae9eaae3dd550105081f8c9054825"
+file = "themes/install.sh"
+expect = ["THEME_NAME=Everforest", "COLOR_VARIANTS=('-Light' '-Dark')"]
+install = { aur = "everforest-gtk-theme-git" }
+
+# An older theme, with obsidian.css in place of theme.css.
+[ports.obsidian]
+repo = "0xglitchbyte/obsidian_everforest"
+commit = "0b125d77156e1965e0b9489caccece65034582fb"
+file = "obsidian.css"
+
+[[variants]]
+name = "Everforest Dark"
+mode = "dark"
+match.names = ["Everforest", "Everforest Dark", "Everforest Dark Medium"]
+match.schemes = ["everforest", "everforest-dark-medium"]
+nvim = "everforest"
+zed = "Everforest Dark Medium (regular)"
+gtk = "Everforest-Dark"
+obsidian = "Everforest"
+
+[[variants]]
+name = "Everforest Dark Hard"
+mode = "dark"
+match.names = ["Everforest Dark Hard"]
+match.schemes = ["everforest-dark-hard"]
+nvim = "everforest"
+zed = "Everforest Dark Hard (regular)"
+
+[[variants]]
+name = "Everforest Dark Soft"
+mode = "dark"
+match.names = ["Everforest Dark Soft"]
+match.schemes = ["everforest-dark-soft"]
+nvim = "everforest"
+zed = "Everforest Dark Soft (regular)"
+
+[[variants]]
+name = "Everforest Light"
+mode = "light"
+match.names = ["Everforest", "Everforest Light", "Everforest Light Medium"]
+match.schemes = ["everforest-light-medium"]
+nvim = "everforest"
+zed = "Everforest Light Medium (regular)"
+gtk = "Everforest-Light"
+obsidian = "Everforest"
+
+[[variants]]
+name = "Everforest Light Hard"
+mode = "light"
+match.names = ["Everforest Light Hard"]
+match.schemes = ["everforest-light-hard"]
+nvim = "everforest"
+zed = "Everforest Light Hard (regular)"
+
+[[variants]]
+name = "Everforest Light Soft"
+mode = "light"
+match.names = ["Everforest Light Soft"]
+match.schemes = ["everforest-light-soft"]
+nvim = "everforest"
+zed = "Everforest Light Soft (regular)"

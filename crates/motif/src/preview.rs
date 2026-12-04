@@ -23,7 +23,8 @@ Examples:
   motif preview --size 1920x1080 --wallpaper ~/Pictures/sea.jpg ./nord -o nord.png
   motif preview ./nord -o - | kitten icat")]
 pub(crate) struct Args {
-    /// The theme folder, such as an Omarchy theme with a colors.toml.
+    /// The theme folder, such as an Omarchy theme with a colors.toml, or a
+    /// Base16 or Base24 scheme file.
     #[arg(value_name = "PATH")]
     path: PathBuf,
 
@@ -31,7 +32,7 @@ pub(crate) struct Args {
     #[arg(short, long, value_name = "FILE")]
     output: PathBuf,
 
-    /// The wallpaper to draw [default: the first JPEG or PNG in the theme's
+    /// The wallpaper to draw [default: the first image in the theme's
     /// backgrounds folder, else none]
     #[arg(long, value_name = "FILE")]
     wallpaper: Option<PathBuf>,
@@ -54,7 +55,7 @@ pub(crate) enum PreviewError {
         #[source]
         source: io::Error,
     },
-    #[error("{} is not a folder", path.display())]
+    #[error("{} is neither a folder nor a file", path.display())]
     NotAFolder { path: PathBuf },
     #[error(transparent)]
     Load(#[from] LoadError),
@@ -97,17 +98,17 @@ pub(crate) fn run(args: &Args) -> Result<(), PreviewError> {
         Some(target(&args.output, args.force)?)
     };
 
-    let dir = fs::canonicalize(&args.path).map_err(|source| PreviewError::Path {
+    let theme = fs::canonicalize(&args.path).map_err(|source| PreviewError::Path {
         path: args.path.clone(),
         source,
     })?;
-    if !dir.is_dir() {
-        return Err(PreviewError::NotAFolder { path: dir });
+    if !theme.is_dir() && !theme.is_file() {
+        return Err(PreviewError::NotAFolder { path: theme });
     }
-    let loaded = source::load(&dir)?;
+    let loaded = source::load_path(&theme)?;
     let palette = Palette::from_theme(&loaded.theme, &Options::default()).map_err(|error| {
         PreviewError::Slug {
-            path: dir.clone(),
+            path: theme.clone(),
             error,
         }
     })?;
@@ -115,7 +116,7 @@ pub(crate) fn run(args: &Args) -> Result<(), PreviewError> {
         crate::warning(warning);
     }
 
-    let wallpaper = wallpaper(args.wallpaper.as_deref(), &dir)?;
+    let wallpaper = wallpaper(args.wallpaper.as_deref(), &theme)?;
     let fonts = Fonts::system();
     if let Some(fallback) = fonts.fallback() {
         crate::warning(fallback);
@@ -172,12 +173,14 @@ fn wallpaper(chosen: Option<&Path>, theme: &Path) -> Result<Option<Wallpaper>, P
             path: path.to_owned(),
             source,
         })?
-    } else {
+    } else if theme.is_dir() {
         let scan = theme_wallpapers::scan(theme).map_err(PreviewError::Wallpapers)?;
         let Some(image) = scan.images.into_iter().next() else {
             return Ok(None);
         };
         image.path
+    } else {
+        return Ok(None);
     };
     let bytes = file::read_capped(&path, MAX_IMAGE_BYTES).map_err(PreviewError::ReadWallpaper)?;
     let wallpaper =

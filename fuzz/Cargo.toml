@@ -42,3 +42,10 @@ path = "fuzz_targets/neovim_lua.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "tinted_scheme"
+path = "fuzz_targets/tinted_scheme.rs"
+test = false
+doc = false
+bench = false
