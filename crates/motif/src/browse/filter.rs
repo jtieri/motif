@@ -2,6 +2,7 @@
 
 use motif_core::Mode;
 use motif_core::listing::Item;
+use motif_core::registry::key;
 
 /// The search and filters applied to the list.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -20,9 +21,9 @@ pub(super) enum ModeFilter {
     /// Dark and light themes.
     #[default]
     Any,
-    /// Dark themes, and those whose mode is not known yet.
+    /// Dark themes.
     Dark,
-    /// Light themes, and those whose mode is not known yet.
+    /// Light themes.
     Light,
 }
 
@@ -45,12 +46,12 @@ impl ModeFilter {
         }
     }
 
-    /// Reports whether a theme of `mode` passes. A theme is read only when
-    /// it is selected, so its mode may not be known; such a theme passes
-    /// until it is.
+    /// Reports whether a theme of `mode` passes. A theme whose mode is not
+    /// known, because it has not been read, passes only when any mode does.
     fn allows(self, mode: Option<Mode>) -> bool {
         match (self, mode) {
-            (Self::Any, _) | (_, None) => true,
+            (Self::Any, _) => true,
+            (_, None) => false,
             (Self::Dark, Some(mode)) => mode == Mode::Dark,
             (Self::Light, Some(mode)) => mode == Mode::Light,
         }
@@ -61,13 +62,22 @@ impl ModeFilter {
 #[derive(Debug, Clone)]
 pub(super) struct Searchable {
     pub(super) item: Item,
+    /// The registry variant the theme is, or looks like until it is read.
+    pub(super) known: Option<String>,
     haystack: String,
 }
 
 impl Searchable {
     pub(super) fn new(item: Item) -> Self {
-        let haystack = format!("{}\n{}", item.name, item.location).to_lowercase();
-        Self { item, haystack }
+        // The name's key lets "gruvbox dark hard" find "Gruvbox dark, hard".
+        let haystack =
+            format!("{}\n{}\n{}", item.name, item.location, key(&item.name)).to_lowercase();
+        let known = super::ports::recognize(&item);
+        Self {
+            item,
+            known,
+            haystack,
+        }
     }
 }
 
@@ -78,26 +88,23 @@ impl Filter {
     }
 
     /// Returns the indices of the entries the filter shows, in order.
+    ///
+    /// The query is looked for as typed, ignoring case, and as a key, with
+    /// punctuation and spaces folded the way the registry compares names.
     pub(super) fn apply(&self, entries: &[Searchable]) -> Vec<usize> {
         let query = self.query.to_lowercase();
-        let narrowed = Self {
-            query,
-            ..self.clone()
-        };
+        let keyed = key(&query);
         entries
             .iter()
             .enumerate()
-            .filter(|(_, e)| narrowed.shows(e))
+            .filter(|(_, e)| {
+                self.mode.allows(e.item.mode)
+                    && self.collection.is_none_or(|c| c == e.item.collection)
+                    && (e.haystack.contains(&query)
+                        || (!keyed.is_empty() && e.haystack.contains(&keyed)))
+            })
             .map(|(i, _)| i)
             .collect()
-    }
-
-    /// Reports whether the filter shows `entry`; the query must be
-    /// lowercase.
-    fn shows(&self, entry: &Searchable) -> bool {
-        self.mode.allows(entry.item.mode)
-            && self.collection.is_none_or(|c| c == entry.item.collection)
-            && entry.haystack.contains(&self.query)
     }
 }
 
@@ -147,11 +154,12 @@ pub(super) mod tests {
         assert_eq!(shown("NORD"), [0, 1]);
         assert_eq!(shown("omarchy-ash"), [2]);
         assert_eq!(shown("pine d"), [3]);
+        assert_eq!(shown("rose pine, dawn"), [3]);
         assert_eq!(shown("zzz"), [] as [usize; 0]);
     }
 
     #[test]
-    fn filters_by_mode_keeping_unknown_modes() {
+    fn filters_by_mode_leaving_out_unknown_modes() {
         let entries = entries();
         let shown = |mode| {
             Filter {
@@ -160,8 +168,8 @@ pub(super) mod tests {
             }
             .apply(&entries)
         };
-        assert_eq!(shown(ModeFilter::Dark), [0, 2]);
-        assert_eq!(shown(ModeFilter::Light), [1, 2, 3]);
+        assert_eq!(shown(ModeFilter::Dark), [0]);
+        assert_eq!(shown(ModeFilter::Light), [1, 3]);
         assert_eq!(ModeFilter::Any.next().next().next(), ModeFilter::Any);
     }
 

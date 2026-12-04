@@ -365,6 +365,23 @@ impl Registry {
     pub fn find(&self, theme: &Theme) -> Option<Match<'_>> {
         matching::find(self, theme)
     }
+
+    /// Recognizes a theme that has not been read, by what a listing knows
+    /// of it: its name, the slug of its scheme file, its repository and,
+    /// if known, its mode. The rules are tried as [`find`](Self::find)
+    /// tries them; without a mode, the first variant of either mode that a
+    /// rule recognizes is returned, so the answer may change once the
+    /// theme is read.
+    #[must_use]
+    pub fn find_listed(
+        &self,
+        name: &str,
+        scheme: Option<&str>,
+        repo: Option<&str>,
+        mode: Option<Mode>,
+    ) -> Option<Match<'_>> {
+        matching::find_listed(self, name, scheme, repo, mode)
+    }
 }
 
 impl Variant {

@@ -15,6 +15,7 @@ mod filter;
 mod keys;
 mod osc;
 mod pictures;
+mod ports;
 mod term;
 mod view;
 mod worker;
@@ -27,7 +28,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
-use motif_core::listing::{Collection, Folders, OmarchyCatalog};
+use motif_core::listing::{Collection, Folders, OmarchyBuiltin, OmarchyCatalog, TintedSchemes};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::crossterm::event::{self, Event};
@@ -60,15 +61,19 @@ const TICK: Duration = Duration::from_millis(30);
 
 /// Browse themes in the terminal.
 ///
-/// Lists the Omarchy catalog and any theme folders given, with search and
-/// filters. The selected theme is shown as a mockup of the desktop wearing
+/// Lists the Omarchy catalog, the themes Omarchy ships, tinted-theming's
+/// Base16 and Base24 schemes and any theme folders given, with search and
+/// filters. Themes the registry knows are marked, with the ports importing
+/// them would name. The selected theme is shown as a mockup of the desktop wearing
 /// it (or the author's screenshot), with its colors and the pairs of them
 /// below WCAG contrast, and the terminal is retinted with it while it is
 /// selected. Enter imports it as `motif import` does, after showing what
 /// will be written and which wallpapers to copy.
 ///
 /// A catalog theme is fetched when it is selected, without its wallpapers
-/// but the first; the mockup is drawn over that one. Pictures use the kitty
+/// but the first; the mockup is drawn over that one. Omarchy's themes and
+/// the schemes are fetched once and kept in motif's cache until --refresh.
+/// Pictures use the kitty
 /// graphics protocol where the terminal has it, and half blocks otherwise.
 #[derive(Debug, clap::Args)]
 #[command(after_help = after_help())]
@@ -77,12 +82,16 @@ pub(crate) struct Args {
     #[arg(value_name = "PATH")]
     paths: Vec<PathBuf>,
 
-    /// List only the PATHs, not the Omarchy catalog.
-    #[arg(long, requires = "paths")]
-    no_catalog: bool,
+    /// List only these collections, and the PATHs [default: all]
+    #[arg(short, long = "collection", value_name = "NAME", value_enum)]
+    collections: Vec<Listed>,
 
-    /// Download the catalog again.
-    #[arg(long, conflicts_with = "no_catalog")]
+    /// List only the PATHs.
+    #[arg(long, requires = "paths", conflicts_with = "collections")]
+    only_paths: bool,
+
+    /// Download the catalog, Omarchy's themes and the schemes again.
+    #[arg(long)]
     refresh: bool,
 
     /// Never retint the terminal.
@@ -90,9 +99,22 @@ pub(crate) struct Args {
     no_tint: bool,
 }
 
+/// A collection `motif browse` can list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum Listed {
+    /// The Omarchy catalog on omarchy.org.
+    Omarchy,
+    /// The themes Omarchy ships.
+    Builtin,
+    /// tinted-theming's Base16 schemes.
+    Base16,
+    /// tinted-theming's Base24 schemes.
+    Base24,
+}
+
 fn after_help() -> String {
     format!(
-        "{}\nExamples:\n  motif browse\n  motif browse ~/src/omarchy/themes\n  motif browse --no-catalog ./my-theme",
+        "{}\nExamples:\n  motif browse\n  motif browse -c base16 -c base24\n  motif browse --only-paths ./my-theme ~/src/themes",
         keys::help_text()
     )
 }
@@ -181,9 +203,22 @@ fn signal_number(signal: i32) -> usize {
 /// Returns the collections to list: the Omarchy catalog, unless
 /// `--no-catalog`, then the folders given.
 fn collections(args: &Args, cache: &motif_core::cache::Cache) -> Vec<Box<dyn Collection>> {
+    let wanted = |listed| {
+        !args.only_paths && (args.collections.is_empty() || args.collections.contains(&listed))
+    };
     let mut collections: Vec<Box<dyn Collection>> = Vec::new();
-    if !args.no_catalog {
+    if wanted(Listed::Omarchy) {
         collections.push(Box::new(OmarchyCatalog::new(cache.clone(), args.refresh)));
+    }
+    if wanted(Listed::Builtin) {
+        collections.push(Box::new(OmarchyBuiltin::new(cache.clone(), args.refresh)));
+    }
+    let [base16, base24] = TintedSchemes::pair(cache, args.refresh);
+    if wanted(Listed::Base16) {
+        collections.push(Box::new(base16));
+    }
+    if wanted(Listed::Base24) {
+        collections.push(Box::new(base24));
     }
     if !args.paths.is_empty() {
         collections.push(Box::new(Folders::new(args.paths.clone())));

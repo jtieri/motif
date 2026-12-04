@@ -7,6 +7,7 @@ pub mod contrast;
 pub mod fetch;
 pub mod file;
 mod http;
+pub mod kept;
 pub mod listing;
 pub mod neovim;
 pub mod omarchy;

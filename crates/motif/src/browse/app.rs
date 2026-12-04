@@ -13,6 +13,7 @@ use motif_core::{Palette, SourceKind};
 use super::dialog::Confirm;
 use super::dialog::Dialog;
 use super::filter::{Filter, Searchable};
+use super::ports::Known;
 
 /// What a key asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -137,6 +138,8 @@ pub(super) struct Shown {
     pub(super) wallpaper: Result<Option<String>, String>,
     /// The author's screenshot, or why it cannot be shown.
     pub(super) screenshot: Result<Option<String>, String>,
+    /// What the registry says about the theme, if it knows it.
+    pub(super) ports: Option<Known>,
 }
 
 /// A collection's listing.
@@ -381,6 +384,7 @@ impl App {
                     Ok(shown) => {
                         let mode = shown.palette.meta.mode;
                         self.entries[id].item.mode = Some(mode);
+                        self.entries[id].known = shown.ports.as_ref().map(|p| p.variant.clone());
                         Load::Ready(shown)
                     }
                     Err(message) => Load::Failed(message),
@@ -452,6 +456,11 @@ impl App {
     /// Returns a listed theme.
     pub(super) fn item(&self, id: usize) -> &Item {
         &self.entries[id].item
+    }
+
+    /// Returns the registry variant a listed theme is, or looks like.
+    pub(super) fn known(&self, id: usize) -> Option<&str> {
+        self.entries[id].known.as_deref()
     }
 
     /// Returns what is known of a listed theme.
@@ -608,6 +617,7 @@ pub(super) mod tests {
         .theme;
         theme.mode = mode;
         let palette = Palette::from_theme(&theme, &Options::default()).unwrap();
+        let ports = super::super::ports::of(&theme);
         Box::new(Shown {
             name: theme.name,
             kind: SourceKind::OmarchyColors,
@@ -617,6 +627,7 @@ pub(super) mod tests {
             mockup: Ok(()),
             wallpaper: Ok(None),
             screenshot: Ok(None),
+            ports,
         })
     }
 
@@ -734,19 +745,21 @@ pub(super) mod tests {
     fn keeps_a_selection_its_new_mode_would_hide() {
         let mut app = app();
         app.handle(Action::CycleMode);
-        app.handle(Action::Move(1));
-        assert_eq!(app.selected(), Some(1));
+        // Only the theme known to be dark is shown.
+        assert_eq!(names(&app), ["Mine"]);
+        // It turns out light once read, and stays selected.
         app.receive(Message::Loaded {
-            id: 1,
+            id: 3,
             result: Ok(shown(Mode::Light)),
         });
-        assert_eq!(app.selected(), Some(1));
-        assert_eq!(names(&app), ["Ash", "Nord", "Nord Light", "Mine"]);
-        // Moving away and filtering again hides it.
+        assert_eq!(app.selected(), Some(3));
+        assert_eq!(names(&app), ["Mine"]);
+        // Filtering again hides it.
+        app.handle(Action::CycleMode);
+        assert_eq!(names(&app), ["Mine"]);
         app.handle(Action::CycleMode);
         app.handle(Action::CycleMode);
-        app.handle(Action::CycleMode);
-        assert_eq!(names(&app), ["Ash", "Nord Light", "Mine"]);
+        assert_eq!(names(&app), [] as [&str; 0]);
     }
 
     #[test]

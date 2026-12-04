@@ -3,9 +3,9 @@ source: crates/motif/src/browse/view.rs
 expression: screen(&app)
 ---
 " Themes 4                       │ Ash  omarchy                                                      "
-"!Ash                            │ someone/omarchy-ash-theme                                         "
-" Nord                           │                                                                   "
-" Nord Light                     │ cannot fetch https://github.com/someone/omarchy-ash-theme: git    "
+"!Ash                          ? │ someone/omarchy-ash-theme                                         "
+" Nord                   ◆     ? │                                                                   "
+" Nord Light                   ? │ cannot fetch https://github.com/someone/omarchy-ash-theme: git    "
 " Mine                      dark │ clone failed: repository not found                                "
 "                                │                                                                   "
 "                                │                                                                   "

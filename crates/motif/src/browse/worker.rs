@@ -14,6 +14,7 @@ use image::{DynamicImage, ImageReader, RgbaImage};
 use motif_core::cache::Cache;
 use motif_core::listing::{Collection, Location};
 use motif_core::peek::{self, Picture as Shot, PictureError};
+use motif_core::registry::Registry;
 use motif_core::{Options, Palette};
 use motif_render::{Fonts, Size, Wallpaper};
 use ratatui::layout::Size as Cells;
@@ -248,13 +249,17 @@ type Read = (
 fn read(location: &Location, cache: &Cache, fonts: &Fonts) -> Result<Read, String> {
     let peek = peek::peek(location, cache).map_err(|err| crate::describe(&err))?;
     let theme = &peek.loaded.theme;
-    let palette = Palette::from_theme(theme, &Options::default()).map_err(|err| {
+    let mut palette = Palette::from_theme(theme, &Options::default()).map_err(|err| {
         format!(
             "cannot name a palette after {:?}: {}",
             theme.name,
             err.kind()
         )
     })?;
+    // The palette names the registry's ports, as an import's does.
+    if let Some(m) = Registry::builtin().find(theme) {
+        m.variant.apply(&mut palette);
+    }
     let report = palette.validate();
 
     let (wallpaper, wallpaper_note) = match peek.wallpaper {
@@ -307,6 +312,7 @@ fn read(location: &Location, cache: &Cache, fonts: &Fonts) -> Result<Read, Strin
         mockup: mockup_note,
         wallpaper: wallpaper_note,
         screenshot: screenshot_note,
+        ports: super::ports::of(theme),
     };
     Ok((Box::new(shown), mockup, screenshot))
 }
@@ -372,7 +378,7 @@ fn run_import(
             Ok(located) => located,
             Err(err) => return failed(crate::describe(&err)),
         },
-        Location::Folder(dir) => Located::Local(dir),
+        Location::Folder(path) | Location::File(path) => Located::Local(path),
         other => return failed(format!("cannot import {other} from the browser yet")),
     };
     let loaded = match located.load() {

@@ -60,16 +60,20 @@ its size, nesting and aliases limited. The clone is removed when the command end
 
 ```sh
 motif browse
-motif browse ~/src/omarchy/themes
+motif browse -c base16 ~/src/my-themes
 ```
 
-opens a browser in the terminal over the catalog and any theme folders
-named. The selected theme is shown as a mockup of the desktop wearing it,
-with its colors and the pairs of them below WCAG contrast, and the terminal
-is retinted with it until the browser ends. Browsing fetches a theme without
-its wallpapers but the one the mockup is drawn over. Enter imports the theme
-as `motif import` does, after showing what will be written and which
-wallpapers to copy. `motif browse --help` lists the keys.
+opens a browser in the terminal over the Omarchy catalog, the themes Omarchy
+ships, tinted-theming's Base16 and Base24 schemes, and any theme folders
+named. Omarchy's themes and the schemes are fetched once and kept in
+`~/.cache/motif` until `--refresh`. The selected theme is shown as a mockup
+of the desktop wearing it, with its colors and the pairs of them below WCAG
+contrast, and the terminal is retinted with it until the browser ends.
+Themes the registry knows are marked, and their ports listed. Browsing
+fetches a catalog theme without its wallpapers but the one the mockup is
+drawn over. Enter imports the theme as `motif import` does, after showing
+what will be written and which wallpapers to copy. `motif browse --help`
+lists the keys.
 
 ## Building
 

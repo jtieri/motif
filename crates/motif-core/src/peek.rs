@@ -140,6 +140,11 @@ pub fn peek(location: &Location, cache: &Cache) -> Result<Peek, PeekError> {
                 None => Ok(None),
             }),
         }),
+        Location::File(path) => Ok(Peek {
+            loaded: source::load_path(path)?,
+            wallpaper: Ok(None),
+            screenshot: Ok(None),
+        }),
         Location::Remote(remote) => {
             let checkout =
                 fetch::fetch(remote, cache, &PEEK_LIMITS).map_err(|source| PeekError::Fetch {

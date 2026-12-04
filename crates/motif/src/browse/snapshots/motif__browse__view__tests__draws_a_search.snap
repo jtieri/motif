@@ -2,10 +2,10 @@
 source: crates/motif/src/browse/view.rs
 expression: screen(&app)
 ---
-" Themes 2 of 4                  │ Nord  omarchy                                                     "
-" Nord                           │ someone/omarchy-nord-theme                                        "
-" Nord Light                     │                                                                   "
-"                                │ Fetching someone/omarchy-nord-theme…                              "
+" Themes 0 of 4                  │ No theme matches the search and filters. Esc clears them.         "
+"                                │                                                                   "
+"                                │                                                                   "
+"                                │                                                                   "
 "                                │                                                                   "
 "                                │                                                                   "
 "                                │                                                                   "

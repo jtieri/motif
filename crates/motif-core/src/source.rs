@@ -82,7 +82,7 @@ pub fn detect(dir: &Path) -> Result<Option<&'static dyn Source>, ReadError> {
 /// otherwise any error from detecting or loading.
 pub fn load(dir: &Path) -> Result<Loaded, LoadError> {
     match detect(dir)? {
-        Some(source) => source.load(dir),
+        Some(source) => source.load(dir).map(|loaded| with_origin(loaded, dir)),
         None => Err(LoadError::Unrecognized {
             path: dir.to_owned(),
         }),
@@ -118,11 +118,24 @@ pub fn load_path(path: &Path) -> Result<Loaded, LoadError> {
         .into());
     }
     match SOURCES.iter().find(|source| source.detect_file(path)) {
-        Some(source) => source.load_file(path),
+        Some(source) => source
+            .load_file(path)
+            .map(|loaded| with_origin(loaded, path)),
         None => Err(LoadError::UnrecognizedFile {
             path: path.to_owned(),
         }),
     }
+}
+
+/// Records the repository and commit of a theme read from a repository kept
+/// in motif's cache, as a theme fetched for the command records them.
+fn with_origin(mut loaded: Loaded, path: &Path) -> Loaded {
+    if let Some(origin) = crate::kept::origin(path) {
+        let provenance = &mut loaded.theme.provenance;
+        provenance.url = Some(origin.remote.as_str().to_owned());
+        provenance.commit = Some(origin.commit);
+    }
+    loaded
 }
 
 /// A theme read by a source, with anything the source skipped along the way.

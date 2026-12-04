@@ -68,7 +68,7 @@ pub fn key(name: &str) -> String {
 
 /// What a theme is recognized by.
 struct Identity {
-    mode: Mode,
+    mode: Option<Mode>,
     name: String,
     scheme: Option<String>,
     repo: Option<String>,
@@ -94,7 +94,7 @@ impl Identity {
             url.strip_suffix(".git").unwrap_or(url).to_lowercase()
         });
         Self {
-            mode: theme.mode,
+            mode: Some(theme.mode),
             name: key(&theme.name),
             scheme,
             repo,
@@ -103,11 +103,33 @@ impl Identity {
 }
 
 pub(super) fn find<'a>(registry: &'a Registry, theme: &Theme) -> Option<Match<'a>> {
-    let id = Identity::of(theme);
+    find_identity(registry, &Identity::of(theme))
+}
+
+pub(super) fn find_listed<'a>(
+    registry: &'a Registry,
+    name: &str,
+    scheme: Option<&str>,
+    repo: Option<&str>,
+    mode: Option<Mode>,
+) -> Option<Match<'a>> {
+    let id = Identity {
+        mode,
+        name: key(name),
+        scheme: scheme.map(key),
+        repo: repo.map(|url| {
+            let url = url.trim_end_matches('/');
+            url.strip_suffix(".git").unwrap_or(url).to_lowercase()
+        }),
+    };
+    find_identity(registry, &id)
+}
+
+fn find_identity<'a>(registry: &'a Registry, id: &Identity) -> Option<Match<'a>> {
     let candidates = || {
         registry
             .variants()
-            .filter(move |(_, variant)| variant.mode == id.mode)
+            .filter(move |(_, variant)| id.mode.is_none_or(|mode| variant.mode == mode))
     };
     let found = |(family, variant), rule| Match {
         family,

@@ -123,6 +123,12 @@ const ROLE_ROWS: [(&str, &[&str]); 7] = [
     ),
 ];
 
+/// The mark of a theme the registry knows.
+const KNOWN: &str = "◆";
+
+/// The width of a mode in the list.
+const MODE_WIDTH: usize = 5;
+
 /// The width of the labels before swatches.
 const LABEL: usize = 10;
 
@@ -224,15 +230,22 @@ fn list_line(app: &App, id: usize, width: usize) -> Line<'static> {
         Load::Loading => Span::raw("…").dim(),
         Load::Failed(_) => Span::raw("!").red(),
     };
-    let mode = item.mode.map_or("", |m| m.as_str());
-    let name_width = width.saturating_sub(mode.len() + 3);
+    // A theme is read only when selected, so its mode may not be known.
+    let mode = item.mode.map_or("?", |m| m.as_str());
+    let known = if app.known(id).is_some() {
+        Span::raw(KNOWN).blue()
+    } else {
+        Span::raw(" ")
+    };
+    let name_width = width.saturating_sub(MODE_WIDTH + 5);
     let name = truncate(&item.name, name_width);
     let pad = name_width.saturating_sub(name.chars().count());
     Line::from(vec![
         mark,
         Span::raw(name),
         Span::raw(" ".repeat(pad + 1)),
-        Span::raw(mode.to_owned()).dim(),
+        known,
+        Span::raw(format!(" {mode:>MODE_WIDTH$}")).dim(),
     ])
 }
 
@@ -258,10 +271,16 @@ fn draw_detail(frame: &mut Frame<'_>, app: &App, area: Rect, picture: Shot<'_>) 
     } else {
         0
     };
-    let [title, picture_area, swatches, notes] = Layout::vertical([
+    let ports = match load {
+        Load::Ready(shown) => port_lines(shown),
+        _ => Vec::new(),
+    };
+    let port_rows = u16::try_from(ports.len()).unwrap_or(0);
+    let [title, picture_area, swatches, port_area, notes] = Layout::vertical([
         Constraint::Length(3),
         Constraint::Min(4),
         Constraint::Length(swatch_rows),
+        Constraint::Length(port_rows),
         Constraint::Length(finding_rows),
     ])
     .areas(area);
@@ -270,6 +289,7 @@ fn draw_detail(frame: &mut Frame<'_>, app: &App, area: Rect, picture: Shot<'_>) 
     draw_picture(frame, app, id, picture_area, picture);
     if let Load::Ready(shown) = load {
         frame.render_widget(Paragraph::new(swatch_lines(shown)), swatches);
+        frame.render_widget(Paragraph::new(ports), port_area);
         let mut lines = findings;
         if lines.len() > usize::from(finding_rows) {
             let more = lines.len() - usize::from(finding_rows) + 1;
@@ -291,8 +311,12 @@ fn title_lines(app: &App, id: usize) -> Vec<Line<'static>> {
         _ => (item.name.clone(), Vec::new()),
     };
     facts.push(item.collection.to_owned());
+    let mut first = vec![name.bold(), Span::raw("  "), facts.join(" · ").dim()];
+    if let Some(variant) = app.known(id) {
+        first.push(Span::raw(format!("  {KNOWN} {variant}")).blue());
+    }
     vec![
-        Line::from(vec![name.bold(), Span::raw("  "), facts.join(" · ").dim()]),
+        Line::from(first),
         Line::from(item.location.to_string().dim()),
     ]
 }
@@ -382,6 +406,40 @@ fn swatch_row(label: &str, colors: &[Color], block: &'static str) -> Line<'stati
         ));
     }
     Line::from(spans)
+}
+
+/// Returns what the registry says about the theme: which well-known theme
+/// it is, and the ports importing it names, with what provides each.
+fn port_lines(shown: &Shown) -> Vec<Line<'static>> {
+    let Some(ports) = &shown.ports else {
+        return Vec::new();
+    };
+    let mut lines = vec![Line::from(vec![
+        Span::raw(format!("{KNOWN} ")).blue(),
+        Span::raw(ports.variant.clone()).bold(),
+        Span::raw(format!(", known by {}. Importing names:", ports.rule)),
+    ])];
+    let width =
+        |text: fn(&super::ports::Port) -> usize| ports.ports.iter().map(text).max().unwrap_or(0);
+    let (program_width, width) = (
+        width(|p| p.program.chars().count()),
+        width(|p| p.name.chars().count()),
+    );
+    for port in &ports.ports {
+        let from = match &port.install {
+            Some(install) => Span::raw(install.clone()).dim(),
+            None => Span::raw("ships with the program").dim(),
+        };
+        lines.push(Line::from(vec![
+            Span::raw(format!("  {:<program_width$}  ", port.program)),
+            Span::raw(format!("{:<width$}  ", port.name)),
+            from,
+        ]));
+    }
+    lines.push(Line::from(
+        "  motif installs none of these; other programs get motif's generated themes.".dim(),
+    ));
+    lines
 }
 
 /// Returns what reading the theme and checking its palette found.
@@ -474,7 +532,12 @@ fn draw_help(frame: &mut Frame<'_>) {
         .collect();
     lines.push(Line::default());
     lines.push(Line::from(
-        "A theme's mode is known once it is read; until then it shows under any mode.".dim(),
+        "A ? stands for a mode not known until the theme is read; such a theme shows only under all modes."
+            .dim(),
+    ));
+    lines.push(Line::from(
+        format!("{KNOWN} marks a theme the registry knows, whose import names its own ports.")
+            .dim(),
     ));
     lines.push(Line::from("Any key closes this.".dim()));
     popup(frame, " Keys ", lines, 84);

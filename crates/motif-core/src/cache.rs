@@ -1,4 +1,10 @@
 //! motif's cache folder.
+//!
+//! The cache holds a fixed set of entries: the catalog index, the
+//! repositories in [`kept`](crate::kept), and the work folders of fetches in
+//! progress, which are removed when a fetch ends. Every entry is capped by the
+//! limits of the fetch or download that wrote it, so the cache's size is
+//! bounded without evicting anything.
 
 use std::env;
 use std::fs::{self, DirBuilder};
@@ -17,7 +23,8 @@ const STALE: Duration = Duration::from_secs(60 * 60);
 /// The prefix of a fetch's work folder.
 const WORK_PREFIX: &str = "fetch-";
 
-/// motif's cache: the catalog index and the work folders of fetches.
+/// motif's cache: the catalog index, kept repositories and the work
+/// folders of fetches.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cache {
     root: PathBuf,
