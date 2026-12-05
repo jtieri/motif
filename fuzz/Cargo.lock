@@ -436,6 +436,7 @@ dependencies = [
  "imagesize",
  "libc",
  "material-colors",
+ "ring",
  "saphyr-parser",
  "serde",
  "serde_json",
