@@ -204,6 +204,25 @@ pub struct Checkout {
 }
 
 impl Checkout {
+    /// Returns a checkout of files motif wrote itself into `dir`, under the
+    /// work folder `work`, as the repository `remote` holds them at
+    /// `commit`.
+    pub(crate) fn from_parts(
+        work: TempDir,
+        dir: PathBuf,
+        remote: Remote,
+        commit: String,
+        skipped: Vec<Skipped>,
+    ) -> Self {
+        Self {
+            work,
+            dir,
+            remote,
+            commit,
+            skipped,
+        }
+    }
+
     /// Returns the folder holding the repository's files. It is named after
     /// the repository, so a theme read from it is named as Omarchy names it.
     #[must_use]
@@ -345,6 +364,23 @@ pub fn fetch(remote: &Remote, cache: &Cache, limits: &Limits) -> Result<Checkout
         commit,
         skipped,
     })
+}
+
+/// Returns the commit the default branch of `remote` points at, asking the
+/// host without cloning. Comparing it with the commit of an earlier fetch
+/// tells whether the repository changed since.
+///
+/// git runs as [`fetch`] runs it, under `limits`' timeout.
+///
+/// # Errors
+///
+/// Returns a [`FetchError`] if git fails or prints something unexpected.
+pub fn head(remote: &Remote, cache: &Cache, limits: &Limits) -> Result<String, FetchError> {
+    let work = cache.work_dir().map_err(|source| FetchError::Cache {
+        path: cache.root().to_owned(),
+        source,
+    })?;
+    git::Git::new(work.path(), remote, limits).remote_head(remote)
 }
 
 #[cfg(test)]

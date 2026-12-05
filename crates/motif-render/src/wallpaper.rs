@@ -143,6 +143,22 @@ impl Wallpaper {
         Ok(Self { image })
     }
 
+    /// Returns a wallpaper of an image already decoded, shrunk as
+    /// [`decode`](Self::decode) shrinks one.
+    pub fn from_image(image: DynamicImage) -> Self {
+        if image.width() > KEEP || image.height() > KEEP {
+            return Self {
+                image: image.thumbnail(KEEP, KEEP),
+            };
+        }
+        Self { image }
+    }
+
+    /// Returns the decoded image, after shrinking.
+    pub fn image(&self) -> &DynamicImage {
+        &self.image
+    }
+
     /// Returns the width of the decoded image, after shrinking.
     pub fn width(&self) -> u32 {
         self.image.width()

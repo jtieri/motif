@@ -15,6 +15,8 @@ imagesize = { version = "0.15.0", default-features = false, features = ["jpeg", 
 libc = "0.2"
 # The version matugen 4.2 is built on; tests check that the tones agree.
 material-colors = "0.4.2"
+# Already built for rustls; used here only to name cache entries.
+ring = "0.17.14"
 # An event parser, so that a scheme file's shape and size are checked as it
 # is read and nothing is built that is not used.
 saphyr-parser = "0.4.1"

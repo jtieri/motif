@@ -459,3 +459,26 @@ fn names_files_by_their_url_in_errors_and_warnings() {
     let outside = Path::new("/elsewhere/x");
     assert_eq!(checkout.name(outside), outside);
 }
+
+#[test]
+fn asks_for_the_head_commit_without_cloning() {
+    let root = Root::new();
+    root.init();
+    root.write("colors.toml", COLORS);
+    root.commit();
+    let limits = small_limits();
+    let first = head(&root.remote(), &root.cache(), &limits).unwrap();
+    assert_eq!(first, root.git(&["rev-parse", "HEAD"]));
+    root.write("colors.toml", format!("{COLORS}accent = \"#7aa2f7\"\n"));
+    root.commit();
+    let second = head(&root.remote(), &root.cache(), &limits).unwrap();
+    assert_ne!(second, first);
+    // Nothing is left in the cache but its folder.
+    assert_eq!(root.written(), [] as [PathBuf; 0]);
+
+    let missing = Remote::local_for_tests(&root.path().join("nowhere"));
+    assert!(matches!(
+        head(&missing, &root.cache(), &limits),
+        Err(FetchError::Git { .. })
+    ));
+}

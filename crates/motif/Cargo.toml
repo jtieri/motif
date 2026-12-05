@@ -14,7 +14,9 @@ clap = { version = "4.6.9", features = ["derive"] }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
 motif-core.workspace = true
 motif-render.workspace = true
-ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache"] }
+# unstable-rendered-line-info counts wrapped lines the way they are drawn,
+# which scrolling needs; it has been in ratatui since 0.26.
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache", "unstable-rendered-line-info"] }
 ratatui-image = { version = "12.0.0", default-features = false, features = ["crossterm"] }
 rustix = { version = "1.1.6", features = ["event"] }
 serde_json = "1.0.154"

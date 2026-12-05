@@ -197,6 +197,24 @@ pub struct Origin {
     pub remote: Remote,
     /// The commit the copy was fetched at.
     pub commit: String,
+    /// The path in the repository, such as `themes/nord`, or empty for
+    /// the repository itself.
+    pub path: String,
+}
+
+impl Origin {
+    /// Returns the address of the file or folder on its host's website, at
+    /// the commit, for a repository on GitHub; otherwise the repository's
+    /// address.
+    #[must_use]
+    pub fn web_url(&self, is_file: bool) -> String {
+        let url = self.remote.as_str();
+        if self.path.is_empty() || !url.starts_with("https://github.com/") {
+            return url.to_owned();
+        }
+        let kind = if is_file { "blob" } else { "tree" };
+        format!("{url}/{kind}/{}/{}", self.commit, self.path)
+    }
 }
 
 /// Returns the repository and commit of the kept copy `path` lies in, or
@@ -219,11 +237,26 @@ pub fn origin(path: &Path) -> Option<Origin> {
     let remote = fs::read_to_string(home.join(REMOTE)).ok()?;
     let remote = Remote::parse(remote.trim()).ok()?;
     let copy = read_copy(home, &remote)?;
+    let subdir = home
+        .file_name()
+        .and_then(|name| KNOWN.iter().map(|kept| kept()).find(|k| name == k.name))
+        .and_then(|kept| kept.subdir);
+    let inside = path.strip_prefix(files).ok()?.to_str()?;
+    let path = [subdir.unwrap_or_default(), inside]
+        .iter()
+        .filter(|part| !part.is_empty())
+        .copied()
+        .collect::<Vec<_>>()
+        .join("/");
     Some(Origin {
         remote,
         commit: copy.commit,
+        path,
     })
 }
+
+/// The repositories motif keeps.
+const KNOWN: [fn() -> Kept; 2] = [Kept::tinted_schemes, Kept::omarchy_themes];
 
 fn remote(url: &str) -> Remote {
     // The addresses above are constants that parse.
@@ -347,6 +380,25 @@ mod tests {
         let found = origin(&home.join(FILES).join("a")).unwrap();
         assert_eq!(found.remote.as_str(), "https://github.com/a/b");
         assert_eq!(found.commit, commit);
+        assert_eq!(found.path, "a");
+        assert_eq!(
+            found.web_url(false),
+            format!("https://github.com/a/b/tree/{commit}/a")
+        );
+        assert_eq!(origin(&home.join(FILES)).unwrap().path, "");
+
+        // A theme in the copy of Omarchy's themes folder lies in that
+        // folder of the repository.
+        let omarchy = tmp.path().join(FOLDER).join("omarchy-themes");
+        fs::create_dir_all(omarchy.join(FILES).join("nord")).unwrap();
+        fs::write(omarchy.join(COMMIT), format!("{commit}\n")).unwrap();
+        fs::write(omarchy.join(REMOTE), "https://github.com/omacom/omarchy\n").unwrap();
+        let nord = origin(&omarchy.join(FILES).join("nord")).unwrap();
+        assert_eq!(nord.path, "themes/nord");
+        assert_eq!(
+            nord.web_url(false),
+            format!("https://github.com/omacom/omarchy/tree/{commit}/themes/nord")
+        );
         assert_eq!(origin(tmp.path()), None);
         fs::write(home.join(REMOTE), "http://insecure/a\n").unwrap();
         assert_eq!(origin(&home.join(FILES).join("a")), None);

@@ -51,8 +51,17 @@ pub(super) enum Need {
 }
 
 impl Pictures {
-    /// Keeps a theme's picture, forgetting the oldest beyond [`KEEP`].
+    /// Keeps a theme's picture, forgetting the oldest beyond [`KEEP`], and
+    /// any encoding of the picture it replaces.
     pub(super) fn insert(&mut self, id: usize, picture: Picture, image: Arc<DynamicImage>) {
+        let same = |k: &Key| k.id == id && k.picture == picture;
+        self.encoded.retain(|(k, _)| !same(k));
+        if self.pending.is_some_and(|k| same(&k)) {
+            self.pending = None;
+        }
+        if self.failed.as_ref().is_some_and(|(k, _)| same(k)) {
+            self.failed = None;
+        }
         let key = (id, picture);
         if self.images.insert(key, image).is_none() {
             self.order.push_back(key);
@@ -70,11 +79,13 @@ impl Pictures {
         self.images.contains_key(&(id, picture))
     }
 
-    /// Keeps an encoded picture.
+    /// Keeps an encoded picture, if it is the one awaited. One encoded from
+    /// a picture since replaced is dropped.
     pub(super) fn encoded(&mut self, key: Key, protocol: Protocol) {
-        if self.pending == Some(key) {
-            self.pending = None;
+        if self.pending != Some(key) {
+            return;
         }
+        self.pending = None;
         self.encoded.retain(|(k, _)| *k != key);
         self.encoded.push_back((key, protocol));
         while self.encoded.len() > KEEP_ENCODED {
@@ -178,6 +189,41 @@ mod tests {
             pictures.need(0, Picture::Mockup, Rect::default(), true),
             Need::Nothing
         );
+    }
+
+    #[test]
+    fn drops_an_encoding_of_a_picture_since_replaced() {
+        let mut pictures = Pictures::default();
+        let area = Rect::new(0, 0, 4, 2);
+        let protocol = || {
+            ratatui_image::picker::Picker::halfblocks()
+                .new_protocol(
+                    DynamicImage::new_rgba8(8, 8),
+                    ratatui::layout::Size::new(4, 2),
+                    ratatui_image::Resize::Fit(None),
+                )
+                .unwrap()
+        };
+        pictures.insert(0, Picture::Mockup, image());
+        let Need::Encode(key, _) = pictures.need(0, Picture::Mockup, area, true) else {
+            panic!("expected a request to encode");
+        };
+        // The theme is read again while the old picture is encoded.
+        pictures.insert(0, Picture::Mockup, image());
+        pictures.encoded(key, protocol());
+        assert!(matches!(pictures.shot(0, Picture::Mockup, area), Ok(None)));
+        assert!(matches!(
+            pictures.need(0, Picture::Mockup, area, true),
+            Need::Encode(..)
+        ));
+        pictures.encoded(key, protocol());
+        assert!(matches!(
+            pictures.shot(0, Picture::Mockup, area),
+            Ok(Some(_))
+        ));
+        // A new picture replaces the encoding of the old.
+        pictures.insert(0, Picture::Mockup, image());
+        assert!(matches!(pictures.shot(0, Picture::Mockup, area), Ok(None)));
     }
 
     #[test]

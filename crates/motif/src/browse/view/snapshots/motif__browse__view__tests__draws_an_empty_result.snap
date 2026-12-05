@@ -1,5 +1,5 @@
 ---
-source: crates/motif/src/browse/view.rs
+source: crates/motif/src/browse/view/tests.rs
 expression: screen(&app)
 ---
 " Themes 0 of 4                  │ No theme matches the search and filters. Esc clears them.         "
@@ -35,4 +35,4 @@ expression: screen(&app)
 "                                │                                                                   "
 "                                │                                                                   "
 "                                │                                                                   "
-"/z mode: dark      j/k move  / search  m mode  s source  p picture  t tint  ⏎ import  ? help  q quit"
+"/z showing dark themes         j/k move  / search  m mode  s source  f full screen  t tint  ⏎ import"

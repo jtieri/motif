@@ -178,6 +178,23 @@ impl<'a> Git<'a> {
         Ok(())
     }
 
+    /// Asks the host which commit the default branch of `remote` points at,
+    /// without cloning anything.
+    pub(super) fn remote_head(&self, remote: &Remote) -> Result<String, FetchError> {
+        let home = self.work.join("home");
+        fs::create_dir(&home).map_err(|source| FetchError::Io { path: home, source })?;
+        let mut cmd = self.bare_command();
+        cmd.args(["ls-remote", "--quiet", "--", remote.as_str(), "HEAD"]);
+        let out = self.output(cmd, "ls-remote", None)?;
+        let unexpected = || FetchError::Unexpected { step: "ls-remote" };
+        let text = String::from_utf8(out).map_err(|_| unexpected())?;
+        let mut lines = text.lines();
+        match (lines.next().and_then(|l| l.split_once('\t')), lines.next()) {
+            (Some((oid, "HEAD")), None) if is_oid(oid) => Ok(oid.to_owned()),
+            _ => Err(unexpected()),
+        }
+    }
+
     /// Returns the commit the clone points at.
     pub(super) fn head(&self) -> Result<String, FetchError> {
         let mut cmd = self.command();

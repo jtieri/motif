@@ -63,17 +63,22 @@ motif browse
 motif browse -c base16 ~/src/my-themes
 ```
 
-opens a browser in the terminal over the Omarchy catalog, the themes Omarchy
-ships, tinted-theming's Base16 and Base24 schemes, and any theme folders
-named. Omarchy's themes and the schemes are fetched once and kept in
-`~/.cache/motif` until `--refresh`. The selected theme is shown as a mockup
-of the desktop wearing it, with its colors and the pairs of them below WCAG
-contrast, and the terminal is retinted with it until the browser ends.
-Themes the registry knows are marked, and their ports listed. Browsing
-fetches a catalog theme without its wallpapers but the one the mockup is
-drawn over. Enter imports the theme as `motif import` does, after showing
-what will be written and which wallpapers to copy. `motif browse --help`
-lists the keys.
+opens a browser in the terminal over the Omarchy catalog, the themes that
+come with Omarchy, tinted-theming's Base16 and Base24 schemes, and any theme
+folders named. The selected theme is shown as a mockup of the desktop
+wearing it, or its author's picture, over sections on what it is, its
+colors and how readable they are, its official versions for other apps, its
+wallpapers and notes from reading it; the terminal is retinted with it until
+the browser ends. Enter imports the theme as `motif import` does, with the
+wallpapers ticked in the browser. `motif browse --help` lists the keys.
+
+Browsing fetches a catalog theme without its large wallpapers, downloading
+the one the mockup is drawn over on its own and the others when asked for,
+and reads the next themes in the list ahead. What it read is kept in
+`~/.cache/motif`, so a theme seen before shows at once and is checked
+against its repository in the background; the cache is kept under 512 MiB
+by removing what was used longest ago. Omarchy's themes and the schemes are
+fetched once and kept until `--refresh`.
 
 ## Building
 

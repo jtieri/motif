@@ -341,15 +341,7 @@ fn inspect(name: &str, path: &Path) -> Result<Image, Reason> {
 /// Reads a file and checks its name and contents, returning the bytes that
 /// were checked.
 fn read_checked(name: &str, path: &Path) -> Result<(Vec<u8>, Format, u32, u32), Reason> {
-    if name.chars().any(char::is_control) || name.len() > 255 {
-        return Err(Reason::Name);
-    }
-    let extension = Path::new(name)
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or("");
-    let format = Format::from_extension(extension)
-        .ok_or_else(|| Reason::Extension(extension.to_ascii_lowercase()))?;
+    let format = check_name(name)?;
     let bytes = file::read_capped(path, MAX_IMAGE_BYTES).map_err(|err| match err {
         ReadError::Symlink { .. } => Reason::Symlink,
         ReadError::NotAFile { .. } => Reason::NotAFile,
@@ -358,6 +350,42 @@ fn read_checked(name: &str, path: &Path) -> Result<(Vec<u8>, Format, u32, u32), 
     })?;
     let (width, height) = check(format, &bytes)?;
     Ok((bytes, format, width, height))
+}
+
+/// Checks a wallpaper's file name, such as `1-ocean.jpg`, as [`scan`]
+/// does, and returns the format its extension names.
+///
+/// # Errors
+///
+/// Returns [`Reason::Name`] for a name that does not print safely or is
+/// too long, and [`Reason::Extension`] for one without an accepted
+/// extension.
+pub fn check_name(name: &str) -> Result<Format, Reason> {
+    if name.chars().any(char::is_control) || name.len() > 255 {
+        return Err(Reason::Name);
+    }
+    let extension = Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("");
+    Format::from_extension(extension)
+        .ok_or_else(|| Reason::Extension(extension.to_ascii_lowercase()))
+}
+
+/// Checks a wallpaper's name and contents, as [`scan`] checks each file,
+/// for one that was downloaded rather than read from a folder. Returns its
+/// format and dimensions.
+///
+/// # Errors
+///
+/// Returns the [`Reason`] the file would not be offered for.
+pub fn check_file(name: &str, bytes: &[u8]) -> Result<(Format, u32, u32), Reason> {
+    let format = check_name(name)?;
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+        return Err(Reason::TooLarge);
+    }
+    let (width, height) = check(format, bytes)?;
+    Ok((format, width, height))
 }
 
 /// Checks that `bytes` start with a valid header of `format` and returns the
